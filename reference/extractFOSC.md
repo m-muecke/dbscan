@@ -17,9 +17,10 @@ extractFOSC(
   x,
   constraints,
   alpha = 0,
-  minPts = 2L,
+  minPts = NULL,
   prune_unstable = FALSE,
-  validate_constraints = FALSE
+  validate_constraints = FALSE,
+  cluster_selection_epsilon = 0
 )
 ```
 
@@ -28,14 +29,18 @@ extractFOSC(
 - x:
 
   a valid [hclust](https://rdrr.io/r/stats/hclust.html) object created
-  via [`hclust()`](https://rdrr.io/r/stats/hclust.html) or
+  via [`hclust()`](https://rdrr.io/r/stats/hclust.html) or the result of
   [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md).
+  For an
+  [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  result, its hierarchy (the `hc` component) is used.
 
 - constraints:
 
-  Either a list or matrix of pairwise constraints. If missing, an
-  unsupervised measure of stability is used to make local cuts and
-  extract the optimal clusters. See details.
+  Pairwise constraints given as a list, a vector (like a
+  [dist](https://rdrr.io/r/stats/dist.html) object) or a matrix. If
+  missing, an unsupervised measure of stability is used to make local
+  cuts and extract the optimal clusters. See details.
 
 - alpha:
 
@@ -44,8 +49,10 @@ extractFOSC(
 
 - minPts:
 
-  numeric; Defaults to 2. Only needed if class-less noise is a valid
-  label in the model.
+  integer; minimum cluster size to extract (must be at least 2). The
+  default value of `NULL` uses for an `x` that was created by
+  [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  its stored `minPts` value, otherwise 2 is used.
 
 - prune_unstable:
 
@@ -58,6 +65,13 @@ extractFOSC(
   logical; should constraints be checked for validity? See details for
   what are considered valid constraints.
 
+- cluster_selection_epsilon:
+
+  double; a distance threshold below which no clusters should be
+  selected (see Malzer & Baum 2020, and
+  [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)).
+  The default of 0.0 means this feature is not used.
+
 ## Value
 
 A list with the elements:
@@ -65,13 +79,16 @@ A list with the elements:
 - cluster :
 
   A integer vector with cluster assignments. Zero indicates noise points
-  (if any).
+  (if any). The cluster ids are the ids of the clusters in the
+  simplified cluster tree and are therefore not necessarily consecutive.
 
 - hc :
 
   The original [hclust](https://rdrr.io/r/stats/hclust.html) object with
-  additional list elements `"stability"`, `"constraint"`, and `"total"`
-  for the \\n - 1\\ cluster-wide objective scores from the extraction.
+  additional list elements `"cluster"` (the id of the cluster assigned
+  to each of the \\n - 1\\ merge steps), `"stability"`, `"constraint"`,
+  and `"total"` for the \\n - 1\\ cluster-wide objective scores from the
+  extraction.
 
 ## Details
 
@@ -89,23 +106,36 @@ methods are widespread, using global parameter settings are inherently
 limited in that they cannot capture patterns within the cluster
 hierarchy at varying *local* levels of granularity.
 
+### The role of minPts for condensing the clustering tree
+
 Rather than partitioning a hierarchy based on the number of the cluster
 one expects to find (\\k\\) or based on some linkage distance threshold
 (\\H\\), the FOSC proposes that the optimal clusters may exist at
 varying distance thresholds in the hierarchy. To enable this idea, FOSC
-requires one parameter (minPts) that represents *the minimum number of
-points that constitute a valid cluster.* The first step of the FOSC
-algorithm is to traverse the given cluster hierarchy divisively,
-recording new clusters at each split if both branches represent more
-than or equal to minPts. Branches that contain less than minPts points
-at one or both branches inherit the parent clusters identity. Note that
-using FOSC, due to the constraint that minPts must be greater than or
-equal to 2, it is possible that the optimal cluster solution chosen
-makes local cuts that render parent branches of sizes less than minPts
-as noise, which are denoted as 0 in the final solution.
+uses the `minPts` parameter. It represents *the minimum number of points
+that constitute a valid cluster.* The first step of the FOSC algorithm
+is to traverse the given cluster hierarchy divisively, recording new
+clusters at each split if both branches represent more than or equal to
+minPts. Branches that contain less than minPts points at one or both
+branches inherit the parent clusters identity. Note that using FOSC, due
+to the constraint that minPts must be greater than or equal to 2, points
+that leave a cluster in a branch with fewer than minPts points are not
+part of any new cluster. Depending on the local cuts chosen by the
+optimal solution, such points can end up as noise, which is denoted as 0
+in the final solution.
 
-Traversing the original cluster tree using minPts creates a new,
-simplified cluster tree that is then post-processed recursively to
+For a hierarchy created by
+[`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md),
+`extractFOSC()` recomputes the stability on the raw hierarchy using
+`minPts`. By default, the `minPts` value stored in the hierarchy is
+used, but a different value can be specified: `minPts` in
+[`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+controls noise and density estimate smoothing, while `minPts` in
+`extractFOSC()` controls the cluster scale.
+
+### Cluster extraction
+
+The simplified cluster tree is then post-processed recursively to
 extract clusters that maximize for each cluster \\C_i\\ the cost
 function
 
@@ -138,12 +168,12 @@ satisfied. In the case of ties (such as solutions where no constraints
 were given), the unsupervised solution is used as a tiebreaker. See
 Campello et al (2013) for more details.
 
-As a third option, if one wishes to prioritize the degree at which the
-unsupervised and semisupervised solutions contribute to the overall
-optimal solution, the parameter \\\alpha\\ can be set to enable the
-extraction of clusters that maximize the `mixed` objective function
+To prioritize the degree at which the unsupervised and semisupervised
+solutions contribute to the overall optimal solution, the parameter
+\\\alpha\\ can be set to enable the extraction of clusters that maximize
+the `mixed` objective function
 
-\$\$J = \alpha S(C_i) + (1 - \alpha) \gamma(C_i))\$\$
+\$\$J = \alpha S(C_i) + (1 - \alpha) \gamma(C_i)\$\$
 
 FOSC expects the pairwise constraints to be passed as either 1) an
 \\n(n-1)/2\\ vector of integers representing the constraints, where 1
@@ -156,15 +186,13 @@ correspond to integer vectors of constraints (positive indices for
 should-link, negative indices for should-not-link). Again, see the
 examples section for a demonstration of this.
 
-The parameters to the input function correspond to the concepts
-discussed above. The `minPts` parameter to represent the minimum cluster
-size to extract. The optional `constraints` parameter contains the
-pairwise, instance-level constraints of the data. The optional `alpha`
-parameters controls whether the mixed objective function is used (if
-`alpha` is greater than 0). If the `validate_constraints` parameter is
-set to true, the constraints are checked (and fixed) for symmetry (if
-point A has a should-link constraint with point B, point B should also
-have the same constraint). Asymmetric constraints are not supported.
+If `validate_constraints` is `TRUE`, the constraints are checked (and
+fixed) for symmetry (if point A has a should-link constraint with point
+B, point B should also have the same constraint). Asymmetric constraints
+are not supported. The mixed objective function is used if `alpha` is
+greater than 0.
+
+### Unstable branch pruning
 
 Unstable branch pruning was not discussed by Campello et al (2013),
 however in some data sets it may be the case that specific subbranches
@@ -197,6 +225,11 @@ Other clustering functions:
 [`optics()`](https://michael.hahsler.net/dbscan/reference/optics.md),
 [`sNNclust()`](https://michael.hahsler.net/dbscan/reference/sNNclust.md)
 
+Other HDBSCAN functions:
+[`glosh()`](https://michael.hahsler.net/dbscan/reference/glosh.md),
+[`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md),
+[`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+
 ## Author
 
 Matt Piekenbrock
@@ -212,25 +245,35 @@ cl$cluster
 #>   [1] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
 #>  [38] 3 3 3 3 3 3 3 3 3 3 3 3 3 2 2 1 1 1 1 1 2 2 1 2 2 2 1 1 2 1 1 1 2 1 1 2 2
 #>  [75] 2 1 2 1 2 2 1 2 2 1 1 2 2 1 2 2 1 2 2 2 1 1 1 2 1 1
+hullplot(moons, cl)
 
-## Constraint-based extraction from the HDBSCAN hierarchy
-## (w/ stability-based tiebreaker (semisupervised))
+
+## Semisupervised constraint-based extraction from the HDBSCAN hierarchy
+## alpha = 0: clusters are chosen to satisfy as many constraints as possible,
+##            cluster stability only breaks ties.
+## constraint: point 12 should link with 49, but not with 47
 cl_con <- extractFOSC(cl$hc, minPts = 5,
-  constraints = list("12" = c(49, -47)))
+  constraints = list("12" = c(+49, -47)),
+  alpha = 0)
 cl_con$cluster
 #>   [1] 6 5 5 5 5 6 5 6 6 5 6 0 6 6 5 5 5 5 5 5 5 6 5 6 5 5 6 6 6 5 6 0 5 6 6 6 5
 #>  [38] 5 0 6 6 6 5 6 5 6 5 6 0 5 3 3 1 1 1 1 1 3 3 1 3 3 3 1 1 3 1 1 1 3 1 1 3 3
 #>  [75] 3 1 3 1 3 3 1 3 3 1 1 3 3 1 3 3 1 3 3 3 1 1 1 3 1 1
+hullplot(moons, cl_con)
 
-## Alternative formulation: Constraint-based extraction from the HDBSCAN hierarchy
-## (w/ stability-based tiebreaker (semisupervised)) using distance thresholds
+
+## Semisupervised alternative formulation using constraints on distances
+## constraint: +1: Link points with a distance < 0.1;
+##             -1: do not link points with distance > 1.0;
+##              0: no preference for all other links.
 dist_moons <- dist(moons)
 cl_con2 <- extractFOSC(cl$hc, minPts = 5,
-  constraints = ifelse(dist_moons < 0.1, 1L,
-                ifelse(dist_moons > 1, -1L, 0L)))
+  constraints = ifelse(dist_moons < 0.1, +1L,
+                ifelse(dist_moons > 1.0, -1L, 0L)),
+  alpha = 0)
+hullplot(moons, cl_con)
 
-cl_con2$cluster # same as the second example
-#>   [1] 6 5 5 5 5 6 5 6 6 5 6 0 6 6 5 5 5 5 5 5 5 6 5 6 5 5 6 6 6 5 6 0 5 6 6 6 5
-#>  [38] 5 0 6 6 6 5 6 5 6 5 6 0 5 3 3 1 1 1 1 1 3 3 1 3 3 3 1 1 3 1 1 1 3 1 1 3 3
-#>  [75] 3 1 3 1 3 3 1 3 3 1 1 3 3 1 3 3 1 3 3 3 1 1 1 3 1 1
+## Unsupervised extraction with a distance threshold (HDBSCAN(e))
+cl_dist <- extractFOSC(cl$hc, cluster_selection_epsilon = 1)
+hullplot(moons, cl_dist)
 ```

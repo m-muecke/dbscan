@@ -1,7 +1,7 @@
 # Global-Local Outlier Score from Hierarchies
 
 Calculate the Global-Local Outlier Score from Hierarchies (GLOSH) score
-for each data point using a kd-tree to speed up kNN search.
+for each data point using a k-d tree to speed up kNN search.
 
 ## Usage
 
@@ -61,6 +61,11 @@ Other Outlier Detection Functions:
 [`kNNdist()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md),
 [`lof()`](https://michael.hahsler.net/dbscan/reference/lof.md),
 [`pointdensity()`](https://michael.hahsler.net/dbscan/reference/pointdensity.md)
+
+Other HDBSCAN functions:
+[`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md),
+[`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md),
+[`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
 
 ## Author
 

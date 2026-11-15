@@ -2,20 +2,22 @@
 
 ## Clustering Algorithms
 
-Cluster data with DBSCAN, HDBSCAN, OPTICS, shared nearest neighbor, and
+Cluster data with DBSCAN, OPTICS, HDBSCAN, shared nearest neighbor, and
 Jarvis-Patrick algorithms.
+
+### DBSCAN
+
+Density-based spatial clustering of applications with noise.
 
 - [`dbscan()`](https://michael.hahsler.net/dbscan/reference/dbscan.md)
   [`is.corepoint()`](https://michael.hahsler.net/dbscan/reference/dbscan.md)
   [`predict(`*`<dbscan_fast>`*`)`](https://michael.hahsler.net/dbscan/reference/dbscan.md)
   : Density-based Spatial Clustering of Applications with Noise (DBSCAN)
-- [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`print(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`plot(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`coredist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`mrdist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`predict(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  : Hierarchical DBSCAN (HDBSCAN)
+
+### OPTICS
+
+Ordering points to identify the clustering structure.
+
 - [`optics()`](https://michael.hahsler.net/dbscan/reference/optics.md)
   [`print(`*`<optics>`*`)`](https://michael.hahsler.net/dbscan/reference/optics.md)
   [`plot(`*`<optics>`*`)`](https://michael.hahsler.net/dbscan/reference/optics.md)
@@ -25,15 +27,37 @@ Jarvis-Patrick algorithms.
   [`extractXi()`](https://michael.hahsler.net/dbscan/reference/optics.md)
   [`predict(`*`<optics>`*`)`](https://michael.hahsler.net/dbscan/reference/optics.md)
   : Ordering Points to Identify the Clustering Structure (OPTICS)
+- [`print(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
+  [`plot(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
+  [`as.reachability()`](https://michael.hahsler.net/dbscan/reference/reachability.md)
+  : Reachability Distances
+
+### HDBSCAN
+
+Hierarchical DBSCAN, its minimum spanning tree hierarchy, and the
+extraction of clusters from hierarchies.
+
+- [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`print(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`plot(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`coredist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`mrdist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`predict(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  : Hierarchical DBSCAN (HDBSCAN)
+- [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
+  : Framework for the Optimal Extraction of Clusters from Hierarchies
+- [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+  [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+  : Minimum Spanning Tree Hierarchies
+
+### Shared Nearest Neighbor Clustering
+
+Clustering based on shared nearest neighbor graphs.
+
 - [`sNNclust()`](https://michael.hahsler.net/dbscan/reference/sNNclust.md)
   : Shared Nearest Neighbor Clustering
 - [`jpclust()`](https://michael.hahsler.net/dbscan/reference/jpclust.md)
   : Jarvis-Patrick Clustering
-- [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
-  : Framework for the Optimal Extraction of Clusters from Hierarchies
-- [`ncluster()`](https://michael.hahsler.net/dbscan/reference/ncluster.md)
-  [`nnoise()`](https://michael.hahsler.net/dbscan/reference/ncluster.md)
-  : Number of Clusters, Noise Points, and Observations
 
 ## Nearest Neighbor Search
 
@@ -79,36 +103,30 @@ density.
   [`kNNdistplot()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md)
   : Calculate and Plot k-Nearest Neighbor Distances
 
-## Clustering Evaluation
+## Cluster Validation
 
-Evaluate density-based clusterings with the Density-Based Clustering
-Validation index.
+Summarize, evaluate, and visualize clusterings, including reachability
+plots and cluster hierarchies.
 
+- [`ncluster()`](https://michael.hahsler.net/dbscan/reference/ncluster.md)
+  [`nnoise()`](https://michael.hahsler.net/dbscan/reference/ncluster.md)
+  : Number of Clusters, Noise Points, and Observations
 - [`dbcv()`](https://michael.hahsler.net/dbscan/reference/dbcv.md) :
   Density-Based Clustering Validation Index (DBCV)
-
-## Cluster Visualization and Hierarchies
-
-Plot clusters and work with reachability plots and cluster hierarchies.
-
 - [`hullplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
   [`clplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
   : Plot Clusters
-- [`print(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
-  [`plot(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
-  [`as.reachability()`](https://michael.hahsler.net/dbscan/reference/reachability.md)
-  : Reachability Distances
 - [`as.dendrogram()`](https://michael.hahsler.net/dbscan/reference/dendrogram.md)
   : Coercions to Dendrogram
 
-## Tidiers
+## Tidyverse Tidiers
 
 Turn clustering objects into tidy tibbles and augment the original data.
 
 - [`tidy()`](https://michael.hahsler.net/dbscan/reference/dbscan_tidiers.md)
   [`augment()`](https://michael.hahsler.net/dbscan/reference/dbscan_tidiers.md)
   [`glance()`](https://michael.hahsler.net/dbscan/reference/dbscan_tidiers.md)
-  : Turn an dbscan clustering object into a tidy tibble
+  : Turn a dbscan clustering object into a tidy tibble
 
 ## Data Sets
 

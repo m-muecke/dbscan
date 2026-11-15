@@ -30,7 +30,7 @@ plot(
   ...
 )
 
-coredist(x, minPts)
+coredist(x, minPts, ...)
 
 mrdist(x, minPts, coredist = NULL)
 
@@ -48,11 +48,17 @@ predict(object, newdata, data, ...)
 
 - minPts:
 
-  integer; Minimum size of clusters. See details.
+  integer; Main parameter to control density estimate smoothing and the
+  minimum clusters size. See details. For `mrdist()` (and
+  [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md))
+  it can be omitted if `coredist` is specified.
 
 - cluster_selection_epsilon:
 
-  double; a distance threshold below which
+  double; a distance threshold below which no clusters should be
+  selected (see Malzer & Baum 2020). The threshold is specified in
+  mutual reachability distance (see `mrdist()`). The default of 0.0
+  means this feature is not used.
 
 - gen_hdbscan_tree:
 
@@ -144,10 +150,30 @@ components:
 
   The GLOSH outlier score of each point.
 
+- coredist :
+
+  The core distance of each data point (see `coredist()`).
+
 - hc :
 
   An [hclust](https://rdrr.io/r/stats/hclust.html) object of the HDBSCAN
-  hierarchy.
+  hierarchy (the single-linkage hierarchy of the minimum spanning tree
+  of the mutual reachability distances before condensing). It also
+  stores the used `minPts` value and can be used as input for
+  [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md).
+
+- hdbscan_tree :
+
+  A
+  [dendrogram](https://michael.hahsler.net/dbscan/reference/dendrogram.md)
+  of the hierarchy. Only present if `gen_hdbscan_tree = TRUE`.
+
+- simplified_tree :
+
+  A
+  [dendrogram](https://michael.hahsler.net/dbscan/reference/dendrogram.md)
+  of the simplified hierarchy. Only present if
+  `gen_simplified_tree = TRUE`.
 
 `coredist()` returns a vector with the core distance for each data
 point.
@@ -162,60 +188,115 @@ hierarchical cluster tree representing density estimates along with the
 stability-based flat cluster extraction. HDBSCAN essentially computes
 the hierarchy of all DBSCAN\* clusterings, and then uses a
 stability-based extraction method to find optimal cuts in the hierarchy,
-thus producing a flat solution.
+thus producing a flat solution. It uses Prim's algorithm and is memory
+efficient by avoiding to create a complete distance matrix.
 
-HDBSCAN performs the following steps:
+### The algorithm
 
-1.  Compute mutual reachability distance mrd between points (based on
-    distances and core distances).
+The algorithm uses as the main parameter `minPts` which is used in
+several of the HDBSCAN steps:
 
-2.  Use mdr as a distance measure to construct a minimum spanning tree.
+1.  Compute mutual reachability distances from core distances. For core
+    distances, `minPts` is a smoothing parameter for the density
+    estimates; larger values for `minPts` give larger and smoother
+    density estimates.
 
-3.  Prune the tree using stability.
+2.  Construct a minimum spanning tree from the mutual reachability
+    distances.
 
-4.  Extract the clusters.
+3.  Prune the tree using stability. Here `minPts` controls the minimum
+    cluster size because splits are only allowed when both branches have
+    at least `minPts` points.
 
-Additional, related algorithms including the "Global-Local Outlier Score
-from Hierarchies" (GLOSH; see section 6 of Campello et al., 2015) is
-available in function
-[`glosh()`](https://michael.hahsler.net/dbscan/reference/glosh.md) and
-the ability to cluster based on instance-level constraints (see section
-5.3 of Campello et al. 2015) are supported. The algorithms only need the
-parameter `minPts`.
+4.  Extract the clusters from the pruned tree.
 
-Note that `minPts` not only acts as a minimum cluster size to detect,
-but also as a "smoothing" factor of the density estimates implicitly
-computed from HDBSCAN.
+The individual steps are described in the following.
 
-When using the optional parameter `cluster_selection_epsilon`, a
-combination between DBSCAN\* and HDBSCAN\* can be achieved (see Malzer &
-Baum 2020). This means that part of the tree is affected by
-`cluster_selection_epsilon` as if running DBSCAN\* with `eps` =
-`cluster_selection_epsilon`. The remaining part (on levels above the
-threshold) is still processed by HDBSCAN\*'s stability-based selection
-algorithm and can therefore return clusters of variable densities. Note
-that there is not always a remaining part, especially if the parameter
-value is chosen too large, or if there aren't enough clusters of
-variable densities. In this case, the result will be equal to DBSCAN\*.
+### Core and mutual reachability distances
+
+These can be calculated using the following two exposed functions:
+
+- `coredist()`: The core distance is defined for each point as the
+  distance to the (`minPts - 1`)-th nearest neighbor. It produces a
+  density estimate where larger values for `minPts` lead to larger and
+  smoother estimates. The core distance is For matrix data, a fast k-d
+  tree based on Euclidean distance is used. Additional parameters to
+  `coredist()` are passed on to
+  [`kNNdist()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md).
+  A core distance vector is returned.
+
+- `mrdist()`: The mutual reachability distance is defined between two
+  points as `mrd(a, b) = max(coredist(a), coredist(b), dist(a, b))`. It
+  has the effect of increasing distances in low density areas,
+  separating clusters better.
+
+To use non-Euclidean distances, the call `hdbscan()`, `coredist()`, or
+`mrdist()` with a precomputed distance matrix.
+
+### Minimum spanning tree construction
+
+[`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+constructs a MST from a data from the mutual reachability distance
+matrix. Since distance matrices are of size \\O(n^2)\\ and thus can
+become very large,
+[`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+is also provides which directly constructs the MST from matrix data
+without creating the full distance matrix. This reduces memory
+complexity \\O(d n)\\ and speeds up the calculation, but only works with
+Euclidean distances.
+
+### Tree pruning and cluster selection
+
+The MST is pruned using stability and clusters are extracted in the
+unsupervised version implemented in
+[`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md).
+Because one `minPts` value sets both the density smoothing and the
+minimum cluster size in HDBSCAN, using a different minimum cluster size
+requires an explicit call to
+[`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
+with the new `minPts`, e.g., `extractFOSC(res, minPts = 20)`. This keeps
+the density estimates using the original `minPts`and the hierarchy of
+`res`, but recomputed stability and cluster extraction using the new
+`minPts` value.
+
+### HDBSCAN\* and DBSCAN\*
+
+Campello, Moulavi, and Sander (2013) introduced DBSCAN\* and HDBSCAN\*
+and demonstrated that for a fixed minimum points parameter `minPts`, the
+HDBSCAN\* hierarchy encodes a one-to-one correspondence with the
+complete set of flat clusterings obtainable by DBSCAN\* across every
+possible radius `eps`. Malzer and Baum (2020) describe that a
+combination between DBSCAN\* and HDBSCAN\* can be achieved by using a
+`cluster_selection_epsilon` greater than 0.0. The tree below
+`cluster_selection_epsilon` produces a result identical to DBSCAN\* with
+`eps = cluster_selection_epsilon`. The remaining part (on levels above
+the threshold) is still processed by HDBSCAN\*'s stability-based
+selection algorithm and can therefore return clusters of variable
+densities. Note that there is not always a remaining part, especially if
+the parameter value is chosen too large, or if there aren't enough
+clusters of variable densities. In this case, the result will be equal
+to DBSCAN\*. `cluster_selection_epsilon` is especially useful for cases
 where HDBSCAN\* produces too many small clusters that need to be merged,
 while still being able to extract clusters of variable densities at
 higher levels.
 
-`coredist()`: The core distance is defined for each point as the
-distance to the `MinPts - 1`'s neighbor. It is a density estimate
-equivalent to
-[`kNNdist()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md)
-with `k = MinPts -1`.
+### Cluster membership prediction for new points
 
-`mrdist()`: The mutual reachability distance is defined between two
-points as `mrd(a, b) = max(coredist(a), coredist(b), dist(a, b))`. This
-distance metric is used by HDBSCAN. It has the effect of increasing
-distances in low density areas.
+- [`predict()`](https://rdrr.io/r/stats/predict.html) assigns each new
+  data point to the same cluster as the nearest point if it is not more
+  than that points core distance away. Otherwise the new point is
+  classified as a noise point (i.e., cluster ID 0).
 
-[`predict()`](https://rdrr.io/r/stats/predict.html) assigns each new
-data point to the same cluster as the nearest point if it is not more
-than that points core distance away. Otherwise the new point is
-classified as a noise point (i.e., cluster ID 0).
+### Related Methods
+
+- [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
+  implements a more general framework for clusters selection from
+  hierarchies (i.e., dendrograms) In addition to HDBSCAN's unsupervised
+  cluster extraction, it also provides semisupervised methods with
+  cluster constraints.
+
+- [`glosh()`](https://michael.hahsler.net/dbscan/reference/glosh.md)
+  implements the GLOSH outlier score.
 
 ## References
 
@@ -237,6 +318,11 @@ on Multisensor Fusion and Integration for Intelligent Systems (MFI), pp.
 [doi:10.1109/MFI49285.2020.9235263](https://doi.org/10.1109/MFI49285.2020.9235263)
 
 ## See also
+
+Other HDBSCAN functions:
+[`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md),
+[`glosh()`](https://michael.hahsler.net/dbscan/reference/glosh.md),
+[`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
 
 Other clustering functions:
 [`dbscan()`](https://michael.hahsler.net/dbscan/reference/dbscan.md),
@@ -329,4 +415,12 @@ hdbe <- hdbscan(X, minPts = 3, cluster_selection_epsilon = 1)
 plot(hdbe, show_flat = TRUE)
 
 hullplot(X, hdbe, main = "HDBSCAN(e)")
+
+
+## Manually perform the steps of HDBSCAN
+d <- mrdist(X, minPts = 3)
+mst_hc <- mst_dist(d)
+cl <- extractFOSC(mst_hc)
+hullplot(X, cl$cluster, main = "HDBSCAN")
+#> Warning: Not enough colors. Some colors will be reused.
 ```

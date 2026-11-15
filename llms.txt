@@ -48,12 +48,12 @@ includes:
 - **DBCV:** Density-based clustering validation ([Moulavi et al.
   2014](#ref-moulavi2014)).
 
-**Fast Nearest-Neighbor Search (using kd-trees)**
+**Fast Nearest-Neighbor Search (using k-d trees)**
 
 - **kNN search**
 - **Fixed-radius NN search**
 
-The implementations use the kd-tree data structure (from library ANN)
+The implementations use the k-d tree data structure (from library ANN)
 for faster k-nearest neighbor search, and are for Euclidean distance
 typically faster than the native R implementations (e.g., dbscan in
 package `fpc`), or the implementations in
@@ -72,6 +72,7 @@ The following R packages use `dbscan`:
 [CPC](https://CRAN.R-project.org/package=CPC),
 [crosshap](https://CRAN.R-project.org/package=crosshap),
 [crownsegmentr](https://CRAN.R-project.org/package=crownsegmentr),
+[CspStandSegmentation](https://CRAN.R-project.org/package=CspStandSegmentation),
 [cyclicwave](https://CRAN.R-project.org/package=cyclicwave),
 [daltoolbox](https://CRAN.R-project.org/package=daltoolbox),
 [DataSimilarity](https://CRAN.R-project.org/package=DataSimilarity),
@@ -107,7 +108,6 @@ The following R packages use `dbscan`:
 [mlr3cluster](https://CRAN.R-project.org/package=mlr3cluster),
 [neuroim2](https://CRAN.R-project.org/package=neuroim2),
 [oclust](https://CRAN.R-project.org/package=oclust),
-[omicsTools](https://CRAN.R-project.org/package=omicsTools),
 [openSkies](https://CRAN.R-project.org/package=openSkies),
 [opticskxi](https://CRAN.R-project.org/package=opticskxi),
 [OTclust](https://CRAN.R-project.org/package=OTclust),
@@ -120,10 +120,12 @@ The following R packages use `dbscan`:
 [pguIMP](https://CRAN.R-project.org/package=pguIMP),
 [phynotype](https://CRAN.R-project.org/package=phynotype),
 [PiC](https://CRAN.R-project.org/package=PiC),
+[PsyML](https://CRAN.R-project.org/package=PsyML),
 [quickOutlier](https://CRAN.R-project.org/package=quickOutlier),
 [R4VN](https://CRAN.R-project.org/package=R4VN),
 [rarefun](https://CRAN.R-project.org/package=rarefun),
 [rcrisp](https://CRAN.R-project.org/package=rcrisp),
+[relm](https://CRAN.R-project.org/package=relm),
 [Rhobots](https://CRAN.R-project.org/package=Rhobots),
 [riemannianStats](https://CRAN.R-project.org/package=riemannianStats),
 [riskutility](https://CRAN.R-project.org/package=riskutility),
@@ -155,6 +157,7 @@ The following R packages use `dbscan`:
 [tidylearn](https://CRAN.R-project.org/package=tidylearn),
 [tidySEM](https://CRAN.R-project.org/package=tidySEM),
 [tlsR](https://CRAN.R-project.org/package=tlsR),
+[treehunt](https://CRAN.R-project.org/package=treehunt),
 [VBphenoR](https://CRAN.R-project.org/package=VBphenoR),
 [VIProDesign](https://CRAN.R-project.org/package=VIProDesign),
 [weird](https://CRAN.R-project.org/package=weird)
@@ -223,13 +226,13 @@ OPTICS
 
 ``` r
 
-opt <- optics(x, eps = 1, minPts = 4)
+opt <- optics(x, minPts = 4)
 opt
 ```
 
 ``` R
 ## OPTICS ordering/clustering for 150 objects.
-## Parameters: minPts = 4, eps = 1, eps_cl = NA, xi = NA
+## Parameters: minPts = 4, eps = Inf, eps_cl = NA, xi = NA
 ## Available fields: order, reachdist, coredist, predecessor, minPts, eps,
 ##                   eps_cl, xi
 ```
@@ -240,7 +243,7 @@ plot (extracted DBSCAN clusters at eps_cl=.4 are colored)
 ``` r
 
 opt <- extractDBSCAN(opt, eps_cl = 0.4)
-plot(opt)
+plot(opt, type = "h")
 ```
 
 ![](reference/figures/README-OPTICS_extractDBSCAN-1.png)
@@ -288,9 +291,9 @@ The dbscan package is licensed under the [GNU General Public License
 (GPL) Version 3 or later](https://www.gnu.org/licenses/gpl-3.0.en.html).
 
 The **OPTICSXi** R implementation in `R/optics_extractXi.R` was directly
-ported from the ELKI framework’s Java implementation with permission by
-the original author, Erich Schubert. This function is redistributed
-under the stricter [GNU
+ported from the ELKI framework’s (version 0.8.0) Java implementation
+with permission by the original author, Erich Schubert. This function is
+redistributed under the stricter [GNU
 AGPLv3](https://www.gnu.org/licenses/agpl-3.0.en.html). Remove the file
 and function to use the package under the GNU GPL v3 license.
 
@@ -304,7 +307,7 @@ To cite package ‘dbscan’ in publications use:
 
 ``` R
 @Article{,
-  title = {{dbscan}: Fast Density-Based Clustering with {R}},
+  title = {dbscan: Fast Density-Based Clustering with {R}},
   author = {Michael Hahsler and Matthew Piekenbrock and Derek Doran},
   journal = {Journal of Statistical Software},
   year = {2019},
@@ -367,20 +370,22 @@ Zimek, and Jörg Sander. 2014. “Density-Based Clustering Validation.” In
 
 ## Clustering Algorithms
 
-Cluster data with DBSCAN, HDBSCAN, OPTICS, shared nearest neighbor, and
+Cluster data with DBSCAN, OPTICS, HDBSCAN, shared nearest neighbor, and
 Jarvis-Patrick algorithms.
+
+### DBSCAN
+
+Density-based spatial clustering of applications with noise.
 
 - [`dbscan()`](https://michael.hahsler.net/dbscan/reference/dbscan.md)
   [`is.corepoint()`](https://michael.hahsler.net/dbscan/reference/dbscan.md)
   [`predict(`*`<dbscan_fast>`*`)`](https://michael.hahsler.net/dbscan/reference/dbscan.md)
   : Density-based Spatial Clustering of Applications with Noise (DBSCAN)
-- [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`print(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`plot(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`coredist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`mrdist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`predict(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  : Hierarchical DBSCAN (HDBSCAN)
+
+### OPTICS
+
+Ordering points to identify the clustering structure.
+
 - [`optics()`](https://michael.hahsler.net/dbscan/reference/optics.md)
   [`print(`*`<optics>`*`)`](https://michael.hahsler.net/dbscan/reference/optics.md)
   [`plot(`*`<optics>`*`)`](https://michael.hahsler.net/dbscan/reference/optics.md)
@@ -390,15 +395,37 @@ Jarvis-Patrick algorithms.
   [`extractXi()`](https://michael.hahsler.net/dbscan/reference/optics.md)
   [`predict(`*`<optics>`*`)`](https://michael.hahsler.net/dbscan/reference/optics.md)
   : Ordering Points to Identify the Clustering Structure (OPTICS)
+- [`print(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
+  [`plot(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
+  [`as.reachability()`](https://michael.hahsler.net/dbscan/reference/reachability.md)
+  : Reachability Distances
+
+### HDBSCAN
+
+Hierarchical DBSCAN, its minimum spanning tree hierarchy, and the
+extraction of clusters from hierarchies.
+
+- [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`print(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`plot(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`coredist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`mrdist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  [`predict(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  : Hierarchical DBSCAN (HDBSCAN)
+- [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
+  : Framework for the Optimal Extraction of Clusters from Hierarchies
+- [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+  [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+  : Minimum Spanning Tree Hierarchies
+
+### Shared Nearest Neighbor Clustering
+
+Clustering based on shared nearest neighbor graphs.
+
 - [`sNNclust()`](https://michael.hahsler.net/dbscan/reference/sNNclust.md)
   : Shared Nearest Neighbor Clustering
 - [`jpclust()`](https://michael.hahsler.net/dbscan/reference/jpclust.md)
   : Jarvis-Patrick Clustering
-- [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
-  : Framework for the Optimal Extraction of Clusters from Hierarchies
-- [`ncluster()`](https://michael.hahsler.net/dbscan/reference/ncluster.md)
-  [`nnoise()`](https://michael.hahsler.net/dbscan/reference/ncluster.md)
-  : Number of Clusters, Noise Points, and Observations
 
 ## Nearest Neighbor Search
 
@@ -444,36 +471,30 @@ density.
   [`kNNdistplot()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md)
   : Calculate and Plot k-Nearest Neighbor Distances
 
-## Clustering Evaluation
+## Cluster Validation
 
-Evaluate density-based clusterings with the Density-Based Clustering
-Validation index.
+Summarize, evaluate, and visualize clusterings, including reachability
+plots and cluster hierarchies.
 
+- [`ncluster()`](https://michael.hahsler.net/dbscan/reference/ncluster.md)
+  [`nnoise()`](https://michael.hahsler.net/dbscan/reference/ncluster.md)
+  : Number of Clusters, Noise Points, and Observations
 - [`dbcv()`](https://michael.hahsler.net/dbscan/reference/dbcv.md) :
   Density-Based Clustering Validation Index (DBCV)
-
-## Cluster Visualization and Hierarchies
-
-Plot clusters and work with reachability plots and cluster hierarchies.
-
 - [`hullplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
   [`clplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
   : Plot Clusters
-- [`print(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
-  [`plot(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
-  [`as.reachability()`](https://michael.hahsler.net/dbscan/reference/reachability.md)
-  : Reachability Distances
 - [`as.dendrogram()`](https://michael.hahsler.net/dbscan/reference/dendrogram.md)
   : Coercions to Dendrogram
 
-## Tidiers
+## Tidyverse Tidiers
 
 Turn clustering objects into tidy tibbles and augment the original data.
 
 - [`tidy()`](https://michael.hahsler.net/dbscan/reference/dbscan_tidiers.md)
   [`augment()`](https://michael.hahsler.net/dbscan/reference/dbscan_tidiers.md)
   [`glance()`](https://michael.hahsler.net/dbscan/reference/dbscan_tidiers.md)
-  : Turn an dbscan clustering object into a tidy tibble
+  : Turn a dbscan clustering object into a tidy tibble
 
 ## Data Sets
 
@@ -504,7 +525,7 @@ Example and benchmark data sets for density-based clustering.
   sNNclust](https://michael.hahsler.net/dbscan/articles/nnclustering.md):
 - [Ordering Points With
   OPTICS](https://michael.hahsler.net/dbscan/articles/optics.md):
-- [Outlier Detection with
+- [Outlier Detection with Package
   dbscan](https://michael.hahsler.net/dbscan/articles/outlier.md):
 - [Using dbscan from
   Python](https://michael.hahsler.net/dbscan/articles/python.md):
