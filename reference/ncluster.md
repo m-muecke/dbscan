@@ -31,10 +31,12 @@ returns the number if clusters or noise points.
 ## See also
 
 Other clustering functions:
+[`coredist()`](https://michael.hahsler.net/dbscan/reference/coredist.md),
 [`dbscan()`](https://michael.hahsler.net/dbscan/reference/dbscan.md),
 [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md),
 [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md),
 [`jpclust()`](https://michael.hahsler.net/dbscan/reference/jpclust.md),
+[`leader()`](https://michael.hahsler.net/dbscan/reference/leader.md),
 [`optics()`](https://michael.hahsler.net/dbscan/reference/optics.md),
 [`sNNclust()`](https://michael.hahsler.net/dbscan/reference/sNNclust.md)
 

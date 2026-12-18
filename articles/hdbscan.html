@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Using Hierarchical DBSCAN (HDBSCAN) • dbscan</title>
+<title>HDBSCAN: Using Hierarchical DBSCAN • dbscan</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -20,7 +20,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Using Hierarchical DBSCAN (HDBSCAN)">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="HDBSCAN: Using Hierarchical DBSCAN">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dbscan</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,18 +41,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/dbscan.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/hdbscan.html">Using Hierarchical DBSCAN (HDBSCAN)</a></li>
-    <li><a class="dropdown-item" href="../articles/knn.html">Nearest-Neighbor Search and Graphs</a></li>
-    <li><a class="dropdown-item" href="../articles/nnclustering.html">Nearest-Neighbor Clustering with jpclust and sNNclust</a></li>
-    <li><a class="dropdown-item" href="../articles/optics.html">Ordering Points With OPTICS</a></li>
-    <li><a class="dropdown-item" href="../articles/outlier.html">Outlier Detection with Package dbscan</a></li>
-    <li><a class="dropdown-item" href="../articles/python.html">Using dbscan from Python</a></li>
-    <li><a class="dropdown-item" href="../articles/tidyverse.html">Using dbscan with tidyverse</a></li>
-  </ul>
-</li>
+<li class="active nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -72,7 +61,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.svg" class="logo" alt=""><h1>Using Hierarchical DBSCAN (HDBSCAN)</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>HDBSCAN: Using Hierarchical DBSCAN</h1>
                         <h4 data-toc-skip class="author">Matt
 Piekenbrock, Michael Hahsler</h4>
             
@@ -83,84 +72,146 @@ Piekenbrock, Michael Hahsler</h4>
 
     
     
-<p>The dbscan package [6] provides a fast implementation of Hierarchical
-DBSCAN (HDBSCAN) and related algorithms for R. Nearest-neighbor searches
-use k-d trees, and for data matrices the minimum spanning tree (MST) is
-computed with Prim’s algorithm without materializing the full distance
-matrix. This vignette introduces the corresponding interface. For an
-introduction to the concepts of the algorithm, see the <a href="https://hdbscan.readthedocs.io/en/latest/how_hdbscan_works.html" class="external-link">HDBSCAN
-documentation</a> of the Python library hdbscan. We use the same sample
-dataset as that documentation:</p>
+<p>The <strong>dbscan</strong> package <span class="citation">(<a href="#ref-hahsler2019dbscan">Hahsler et al. 2019</a>)</span> provides a
+fast implementation of Hierarchical DBSCAN (HDBSCAN) and related
+algorithms for R. Nearest-neighbor searches use k-d trees, and for data
+matrices the minimum spanning tree (MST) is computed with Prim’s
+algorithm without materializing the full distance matrix. This vignette
+introduces the corresponding interface.</p>
+<p>We use a simple sample dataset:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/mhahsler/dbscan" class="external-link">"dbscan"</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Attaching package: 'dbscan'</span></span></code></pre>
-<pre><code><span><span class="co">## The following object is masked from 'package:stats':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     as.dendrogram</span></span></code></pre>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"moons"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moons</span>, pch<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-1-1.png" class="r-plt" alt="" width="700"></p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/mhahsler/dbscan" class="external-link">"dbscan"</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"moons"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moons</span>, pch<span class="op">=</span><span class="fl">20</span>, asp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-1-1.png" class="r-plt" alt="" width="576"></p>
 <p>To run HDBSCAN, pass the data and the single parameter
 <code>minPts</code> to <code><a href="../reference/hdbscan.html">hdbscan()</a></code>.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span>  <span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hdbscan.html">hdbscan</a></span><span class="op">(</span><span class="va">moons</span>, minPts <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span>  <span class="va">cl</span></span></code></pre></div>
-<pre><code><span><span class="co">## HDBSCAN clustering for 100 objects.</span></span>
-<span><span class="co">## Parameters: minPts = 5</span></span>
-<span><span class="co">## The clustering contains 3 cluster(s) and 0 noise points.</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##  1  2  3 </span></span>
-<span><span class="co">## 25 25 50 </span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## Available fields: cluster, minPts, coredist, cluster_scores,</span></span>
-<span><span class="co">##                   membership_prob, outlier_scores, hc</span></span></code></pre>
+<span>  <span class="va">cl</span></span>
+<span><span class="co">#&gt; HDBSCAN clustering for 100 objects.</span></span>
+<span><span class="co">#&gt; Parameters: minPts = 5</span></span>
+<span><span class="co">#&gt; The clustering contains 3 cluster(s) and 0 noise points.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  1  2  3 </span></span>
+<span><span class="co">#&gt; 50 25 25 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Available fields: cluster, minPts, coredist, cluster_scores,</span></span>
+<span><span class="co">#&gt;                   membership_prob, outlier_scores, hc</span></span></code></pre></div>
 <p>The flat clustering is stored in the <code>cluster</code> component.
 Noise points are assigned the cluster id 0, so we add 1 to obtain valid
 color indices.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moons</span>, col<span class="op">=</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">+</span><span class="fl">1</span>, pch<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moons</span>, col<span class="op">=</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">+</span><span class="fl">1</span>, pch<span class="op">=</span><span class="fl">20</span>, asp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="hdbscan_files/figure-html/clust-1.png" class="r-plt" alt="" width="576"></p>
 <p>The clustering recovers the intuitive, arbitrarily shaped groups in
 the data.</p>
 <div class="section level2">
-<h2 id="the-hdbscan-hierarchy">The HDBSCAN* Hierarchy<a class="anchor" aria-label="anchor" href="#the-hdbscan-hierarchy"></a>
+<h2 id="the-hdbscan-algorithm">The HDBSCAN algorithm<a class="anchor" aria-label="anchor" href="#the-hdbscan-algorithm"></a>
+</h2>
+<p>HDBSCAN <span class="citation">(<a href="#ref-campello2013density">R.
+J. Campello et al. 2013</a>)</span> computes the hierarchical cluster
+tree representing density estimates along with the stability-based flat
+cluster extraction. HDBSCAN essentially computes the hierarchy of all
+DBSCAN* clusterings, and then uses a stability-based extraction method
+to find optimal cuts in the hierarchy, thus producing a flat solution.
+It uses Prim’s algorithm and is memory efficient by avoiding to create a
+complete distance matrix.</p>
+<p>The algorithm uses as the main parameter <code>minPts</code> which is
+used in several of the HDBSCAN steps:</p>
+<ol style="list-style-type: decimal">
+<li>Compute mutual reachability distances from core distances. For core
+distances, <code>minPts</code> is a smoothing parameter for the density
+estimates; larger values for <code>minPts</code> give larger and
+smoother density estimates.</li>
+<li>Construct a minimum spanning tree from the mutual reachability
+distances.</li>
+<li>Prune the tree using stability. Here <code>minPts</code> controls
+the minimum cluster size because splits are only allowed when both
+branches have at least <code>minPts</code> points.</li>
+<li>Extract the clusters from the pruned tree.</li>
+</ol>
+<p>The individual steps are described in the following.</p>
+<div class="section level3">
+<h3 id="core-and-mutual-reachability-distances">Core and mutual reachability distances<a class="anchor" aria-label="anchor" href="#core-and-mutual-reachability-distances"></a>
+</h3>
+<p>HDBSCAN* replaces the distance between two points with their mutual
+reachability distance, which increases distances in low density areas
+and separates clusters better. The core distance and mutual reachability
+distance can be calculated with <code><a href="../reference/coredist.html">coredist()</a></code> and
+<code><a href="../reference/coredist.html">mrdist()</a></code>. To use non-Euclidean distances, call
+<code><a href="../reference/hdbscan.html">hdbscan()</a></code> with a precomputed distance matrix.</p>
+</div>
+<div class="section level3">
+<h3 id="minimum-spanning-tree-construction">Minimum spanning tree construction<a class="anchor" aria-label="anchor" href="#minimum-spanning-tree-construction"></a>
+</h3>
+<p><code><a href="../reference/mst_hclust.html">mst_hclust()</a></code> constructs a MST from the mutual
+reachability distance matrix. Since distance matrices are of size <span class="math inline">\(O(n^2)\)</span> and thus can become very large,
+<code><a href="../reference/mst_hclust.html">mst_mrdist()</a></code> is also provided, which directly constructs
+the MST from matrix data without creating the full distance matrix. This
+reduces memory complexity to <span class="math inline">\(O(d n)\)</span>
+and speeds up the calculation, but only works with Euclidean
+distances.</p>
+</div>
+<div class="section level3">
+<h3 id="tree-pruning-and-cluster-selection">Tree pruning and cluster selection<a class="anchor" aria-label="anchor" href="#tree-pruning-and-cluster-selection"></a>
+</h3>
+<p>The MST is pruned using stability and clusters are extracted in the
+unsupervised version implemented in <code><a href="../reference/extractFOSC.html">extractFOSC()</a></code>.
+Stability is the excess-of-mass measure defined for HDBSCAN*. In the
+cluster tree, a child cluster replaces its parent only if the children’s
+combined stability is larger than the parent’s, so long-lived, high-mass
+clusters are favored.</p>
+<p>The original HDBSCAN algorithm uses one <code>minPts</code> value
+that sets both the density smoothing and the minimum cluster size. The
+user can specify a different cluster size via
+<code>min_cluster_size</code> or call <code><a href="../reference/extractFOSC.html">extractFOSC()</a></code> with
+the new <code>minPts</code>, e.g.,
+<code>extractFOSC(cl, minPts = 20)</code>. This keeps the density
+estimates using the original <code>minPts</code> and the hierarchy of
+<code>cl</code>, but recomputes stability and cluster extraction using
+the new <code>minPts</code> value for the minimum cluster size.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="creating-a-hdbscan-hierarchy">Creating a HDBSCAN* hierarchy<a class="anchor" aria-label="anchor" href="#creating-a-hdbscan-hierarchy"></a>
 </h2>
 <p>The <code>hdbscan</code> object contains a hierarchical
 representation of all DBSCAN* clusterings for the given
 <code>minPts</code>. The hierarchy is stored in the <code>hc</code>
 component as an <code>hclust</code> object (see
 <code><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">stats::hclust()</a></code>).</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cl</span><span class="op">$</span><span class="va">hc</span></span></code></pre></div>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Call:</span></span>
-<span><span class="co">## mst_mrdist(x = x, minPts = minPts, coredist = coredist)</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## Cluster method   : robust single </span></span>
-<span><span class="co">## Distance         : mutual reachability (euclidean) </span></span>
-<span><span class="co">## Number of objects: 100</span></span></code></pre>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cl</span><span class="op">$</span><span class="va">hc</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Call:</span></span>
+<span><span class="co">#&gt; mst_mrdist(x = x, minPts = minPts, coredist = coredist)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cluster method   : robust single </span></span>
+<span><span class="co">#&gt; Distance         : mutual reachability (euclidean) </span></span>
+<span><span class="co">#&gt; Number of objects: 100</span></span></code></pre></div>
 <p>The object can be used with functions that accept <code>hclust</code>
 objects. Note, however, that the hierarchy is a single-linkage hierarchy
-under the mutual reachability distance (see [3]), which
-<code><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">stats::hclust()</a></code> does not provide as a linkage method. It is
-called the “HDBSCAN* hierarchy” in [3, 4] and can be visualized with the
-plot method for <code>hclust</code> objects from the stats package:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+under the mutual reachability distance (see <span class="citation">(<a href="#ref-campello2013density">R. J. Campello et al. 2013</a>)</span>),
+which <code><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">stats::hclust()</a></code> does not provide as a linkage method.
+It is called the “HDBSCAN* hierarchy” in <span class="citation">(<a href="#ref-campello2013density">R. J. Campello et al. 2013</a>; <a href="#ref-campello2015hierarchical">Campello et al. 2015</a>)</span>
+and can be visualized with the plot method for <code>hclust</code>
+objects from the stats package:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">hc</span>, main<span class="op">=</span><span class="st">"HDBSCAN* Hierarchy"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
-<h2 id="dbscan-vs--cutting-the-hdbscan-hierarchy">DBSCAN* vs. Cutting the HDBSCAN* Hierarchy<a class="anchor" aria-label="anchor" href="#dbscan-vs--cutting-the-hdbscan-hierarchy"></a>
+<h2 id="cutting-the-hdbscan-hierarchy">Cutting the HDBSCAN* hierarchy<a class="anchor" aria-label="anchor" href="#cutting-the-hdbscan-hierarchy"></a>
 </h2>
 <p>A global cut of the HDBSCAN* hierarchy at height <span class="math inline">\(\varepsilon\)</span> is equivalent to running
-DBSCAN* (DBSCAN [1] without border points) with <span class="math inline">\(\varepsilon\)</span> and the same <span class="math inline">\(minPts\)</span>. We can verify this empirically.
+DBSCAN* (DBSCAN <span class="citation">(<a href="#ref-ester1996density"><span class="nocase">Ester et al.</span>
+1996</a>)</span> without border points) with <span class="math inline">\(\varepsilon\)</span> and the same <span class="math inline">\(minPts\)</span>. We can verify this empirically.
 <code><a href="https://rdrr.io/r/stats/cutree.html" class="external-link">stats::cutree()</a></code> does not label singletons as noise, so the
 function below assigns noise (cluster id 0) to all points whose core
 distance exceeds <span class="math inline">\(\varepsilon\)</span>. The
 clusterings are then compared across all cut heights.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hdbscan.html">hdbscan</a></span><span class="op">(</span><span class="va">moons</span>, minPts <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">moons</span><span class="op">)</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">core_dist</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kNNdist.html">kNNdist</a></span><span class="op">(</span><span class="va">moons</span>, k<span class="op">=</span><span class="fl">5</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
@@ -180,112 +231,115 @@ clusterings are then compared across all cut heights.</p>
 <span>  <span class="co">## Use run length encoding as an ID-independent way to check ordering</span></span>
 <span>  <span class="va">check</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rle.html" class="external-link">rle</a></span><span class="op">(</span><span class="va">cut_cl</span><span class="op">)</span><span class="op">$</span><span class="va">lengths</span>, <span class="fu"><a href="https://rdrr.io/r/base/rle.html" class="external-link">rle</a></span><span class="op">(</span><span class="va">dbscan_cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">)</span><span class="op">$</span><span class="va">lengths</span><span class="op">)</span> <span class="op">==</span> <span class="st">"TRUE"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">check</span> <span class="op">==</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">check</span> <span class="op">==</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="simplified-cluster-tree">Simplified Cluster Tree<a class="anchor" aria-label="anchor" href="#simplified-cluster-tree"></a>
+<h2 id="simplified-cluster-tree">Simplified cluster tree<a class="anchor" aria-label="anchor" href="#simplified-cluster-tree"></a>
 </h2>
 <p>The full HDBSCAN* hierarchy becomes unwieldy for larger datasets
 because every observation is a leaf. The <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method for
 <code>hdbscan</code> objects instead shows the simplified (condensed)
-cluster tree (see [3, 4]), which displays <strong>cluster-wide</strong>
-changes over all values of <span class="math inline">\(\varepsilon\)</span>. It is the default
+cluster tree (see <span class="citation">(<a href="#ref-campello2013density">R. J. Campello et al. 2013</a>; <a href="#ref-campello2015hierarchical">Campello et al. 2015</a>)</span>),
+which displays <strong>cluster-wide</strong> changes over all values of
+<span class="math inline">\(\varepsilon\)</span>. It is the default
 visualization:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cl</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="576"></p>
 <p>The color gradient can be changed,</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cl</span>, gradient <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"yellow"</span>, <span class="st">"orange"</span>, <span class="st">"red"</span>, <span class="st">"blue"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="576"></p>
 <p>the widths scaled to the output device,</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cl</span>, gradient <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"purple"</span>, <span class="st">"blue"</span>, <span class="st">"green"</span>, <span class="st">"yellow"</span><span class="op">)</span>, scale<span class="op">=</span><span class="fl">1.5</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="576"></p>
 <p>and the clusters selected for the flat solution (those with maximal
-stability [2]) can be outlined:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+stability <span class="citation">(<a href="#ref-campello2013framework">R. J. G. B. Campello et al.
+2013</a>)</span>) can be outlined:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cl</span>, gradient <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"purple"</span>, <span class="st">"blue"</span>, <span class="st">"green"</span>, <span class="st">"yellow"</span><span class="op">)</span>, show_flat <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
-<h2 id="cluster-stability-scores">Cluster Stability Scores<a class="anchor" aria-label="anchor" href="#cluster-stability-scores"></a>
+<h2 id="cluster-stability-scores">Cluster stability scores<a class="anchor" aria-label="anchor" href="#cluster-stability-scores"></a>
 </h2>
 <p>The stability scores are indexed by the cluster labels of the
 condensed tree. These labels differ from the cluster ids in the
 <code>cluster</code> component. The scores are the stability values
 <em>before</em> the bottom-up traversal of the tree that updates them
 based on the stability of the child clusters.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster_scores</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##         1         2         3 </span></span>
-<span><span class="co">## 110.70613  90.86559  45.62762</span></span></code></pre>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster_scores</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         1         2         3 </span></span>
+<span><span class="co">#&gt;  45.62762  90.86559 110.70613</span></span></code></pre></div>
 <p>The membership “probabilities” of the individual points are stored in
 <code>membership_prob</code>. They are derived from the core distances
 and are not probabilities in a statistical sense.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">membership_prob</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 0.4354753 0.2893287 0.4778663 0.4035933 0.4574012 0.4904582</span></span></code></pre>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">membership_prob</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.4354753 0.2893287 0.4778663 0.4035933 0.4574012 0.4904582</span></span></code></pre></div>
 <p>They can be used to visualize the degree of cluster membership, for
 example, by mapping it to the transparency of the points.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moons</span>, col<span class="op">=</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">+</span><span class="fl">1</span>, pch<span class="op">=</span><span class="fl">21</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moons</span>, col<span class="op">=</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">+</span><span class="fl">1</span>, pch<span class="op">=</span><span class="fl">21</span>, asp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">col</span>, <span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="va">col</span>, alpha.f <span class="op">=</span> <span class="va">cl</span><span class="op">$</span><span class="va">membership_prob</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>, </span>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/grDevices/palette.html" class="external-link">palette</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">+</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">moons</span>, col<span class="op">=</span><span class="va">colors</span>, pch<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/membership-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
-<h2 id="global-local-outlier-score-from-hierarchies">Global-Local Outlier Score from Hierarchies<a class="anchor" aria-label="anchor" href="#global-local-outlier-score-from-hierarchies"></a>
+<h2 id="global-local-outlier-score-from-hierarchies">Global-local outlier score from hierarchies<a class="anchor" aria-label="anchor" href="#global-local-outlier-score-from-hierarchies"></a>
 </h2>
-<p>The Global-Local Outlier Score from Hierarchies (GLOSH) [4] assigns
-an outlier score to each point based on both local <em>and</em> global
-properties of the hierarchy. The scores are available in the
-<code>outlier_scores</code> component. In the plot below, the opacity of
-a point represents its outlier score, and the ten points with the
-highest scores are labeled.</p>
+<p>The Global-Local Outlier Score from Hierarchies (GLOSH) <span class="citation">(<a href="#ref-campello2015hierarchical">Campello et
+al. 2015</a>)</span> assigns an outlier score to each point based on
+both local <em>and</em> global properties of the hierarchy. The scores
+are available in the <code>outlier_scores</code> component. In the plot
+below, the opacity of a point represents its outlier score, and the ten
+points with the highest scores are labeled.</p>
 <p><strong>Note:</strong> GLOSH is computed from the hierarchy. It is
 not simply the complement of the membership probabilities, which are
 based on the core distances of the points within the selected clusters.
 Noise points (points not assigned to any cluster) are taken into account
 in the definition of an outlier.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span>  <span class="va">top_outliers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">outlier_scores</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span>
 <span>  <span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">col</span>, <span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="va">col</span>, alpha.f <span class="op">=</span> <span class="va">cl</span><span class="op">$</span><span class="va">outlier_scores</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>, </span>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/grDevices/palette.html" class="external-link">palette</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">+</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">cluster</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moons</span>, col<span class="op">=</span><span class="va">colors</span>, pch<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moons</span>, col<span class="op">=</span><span class="va">colors</span>, pch<span class="op">=</span><span class="fl">20</span>, asp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="va">moons</span><span class="op">[</span><span class="va">top_outliers</span>, <span class="op">]</span>, labels <span class="op">=</span> <span class="va">top_outliers</span>, pos<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/glosh-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
-<h2 id="a-larger-example">A Larger Example<a class="anchor" aria-label="anchor" href="#a-larger-example"></a>
+<h2 id="a-larger-example">A larger example<a class="anchor" aria-label="anchor" href="#a-larger-example"></a>
 </h2>
 <p>A larger dataset illustrates the advantages of HDBSCAN more clearly.
 The <code>DS3</code> dataset was published as a benchmark for the
-Chameleon clustering algorithm [5]. Its shapes are easy to identify
-visually, but many clustering algorithms fail to recover them.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+Chameleon clustering algorithm <span class="citation">(<a href="#ref-karypis1999chameleon">Karypis et al. 1999</a>)</span>. Its
+shapes are easy to identify visually, but many clustering algorithms
+fail to recover them.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"DS3"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">DS3</span>, pch<span class="op">=</span><span class="fl">20</span>, cex<span class="op">=</span><span class="fl">0.25</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="576"></p>
 <p>With <code>minPts = 25</code>, HDBSCAN finds the 6 clusters in the
 data:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cl2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hdbscan.html">hdbscan</a></span><span class="op">(</span><span class="va">DS3</span>, minPts <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
-<span><span class="va">cl2</span></span></code></pre></div>
-<pre><code><span><span class="co">## HDBSCAN clustering for 8000 objects.</span></span>
-<span><span class="co">## Parameters: minPts = 25</span></span>
-<span><span class="co">## The clustering contains 6 cluster(s) and 814 noise points.</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##    0    1    2    3    4    5    6 </span></span>
-<span><span class="co">##  814 1585  618  614  924 1656 1789 </span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## Available fields: cluster, minPts, coredist, cluster_scores,</span></span>
-<span><span class="co">##                   membership_prob, outlier_scores, hc</span></span></code></pre>
+<span><span class="va">cl2</span></span>
+<span><span class="co">#&gt; HDBSCAN clustering for 8000 objects.</span></span>
+<span><span class="co">#&gt; Parameters: minPts = 25</span></span>
+<span><span class="co">#&gt; The clustering contains 6 cluster(s) and 814 noise points.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;    0    1    2    3    4    5    6 </span></span>
+<span><span class="co">#&gt;  814 1789 1656  924  614  618 1585 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Available fields: cluster, minPts, coredist, cluster_scores,</span></span>
+<span><span class="co">#&gt;                   membership_prob, outlier_scores, hc</span></span></code></pre></div>
 <p>As before, we mark noise points and map the membership probabilities
 to opacity.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">DS3</span>, col<span class="op">=</span><span class="va">cl2</span><span class="op">$</span><span class="va">cluster</span><span class="op">+</span><span class="fl">1</span>, </span>
 <span>       pch<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">cl2</span><span class="op">$</span><span class="va">cluster</span> <span class="op">==</span> <span class="fl">0</span>, <span class="fl">8</span>, <span class="fl">1</span><span class="op">)</span>, <span class="co"># Mark noise as star</span></span>
 <span>       cex<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">cl2</span><span class="op">$</span><span class="va">cluster</span> <span class="op">==</span> <span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span><span class="op">)</span>, <span class="co"># Decrease size of noise</span></span>
@@ -293,12 +347,12 @@ to opacity.</p>
 <span>  <span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cl2</span><span class="op">$</span><span class="va">cluster</span><span class="op">)</span>, </span>
 <span>                   <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/grDevices/palette.html" class="external-link">palette</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="op">(</span><span class="va">cl2</span><span class="op">$</span><span class="va">cluster</span><span class="op">+</span><span class="fl">1</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>, alpha.f <span class="op">=</span> <span class="va">cl2</span><span class="op">$</span><span class="va">membership_prob</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">DS3</span>, col<span class="op">=</span><span class="va">colors</span>, pch<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="576"></p>
 <p>The simplified cluster tree is particularly useful for larger
 datasets:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cl2</span>, scale <span class="op">=</span> <span class="fl">3</span>, gradient <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"purple"</span>, <span class="st">"orange"</span>, <span class="st">"red"</span><span class="op">)</span>, show_flat <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="hdbscan_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="hdbscan_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
 <h2 id="performance">Performance<a class="anchor" aria-label="anchor" href="#performance"></a>
@@ -308,7 +362,7 @@ using Rcpp. Core distances are computed with a k-d tree based
 k-nearest-neighbor search. For a data matrix, <code><a href="../reference/hdbscan.html">hdbscan()</a></code>
 then constructs the MST of the mutual reachability graph with Prim’s
 algorithm and computes the (Euclidean) mutual reachability distances on
-the fly (see <code><a href="../reference/mst_dist.html">mst_mrdist()</a></code>). The <span class="math inline">\(n \times n\)</span> distance matrix is never
+the fly (see <code><a href="../reference/mst_hclust.html">mst_mrdist()</a></code>). The <span class="math inline">\(n \times n\)</span> distance matrix is never
 stored, so memory use is <span class="math inline">\(O(nd)\)</span> for
 <span class="math inline">\(n\)</span> points in <span class="math inline">\(d\)</span> dimensions. The running time is still
 quadratic in <span class="math inline">\(n\)</span>.</p>
@@ -316,35 +370,47 @@ quadratic in <span class="math inline">\(n\)</span>.</p>
 its distances are used directly. This supports other distance measures,
 but requires <span class="math inline">\(O(n^2)\)</span> memory.</p>
 </div>
-<div class="section level2">
-<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+<div class="section level2 unnumbered">
+<h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<ol style="list-style-type: decimal">
-<li>Martin Ester, Hans-Peter Kriegel, Joerg Sander, Xiaowei Xu (1996). A
-Density-Based Algorithm for Discovering Clusters in Large Spatial
-Databases with Noise. Institute for Computer Science, University of
-Munich. Proceedings of 2nd International Conference on Knowledge
-Discovery and Data Mining (KDD-96).</li>
-<li>Campello, Ricardo JGB, Davoud Moulavi, Arthur Zimek, and Jörg
-Sander. “A framework for semi-supervised and unsupervised optimal
-extraction of clusters from hierarchies.” Data Mining and Knowledge
-Discovery 27, no. 3 (2013): 344-371.</li>
-<li>Campello, Ricardo JGB, Davoud Moulavi, and Joerg Sander.
-“Density-based clustering based on hierarchical density estimates.” In
-Pacific-Asia Conference on Knowledge Discovery and Data Mining,
-pp. 160-172. Springer Berlin Heidelberg, 2013.</li>
-<li>Campello, Ricardo JGB, Davoud Moulavi, Arthur Zimek, and Jörg
-Sander. “Hierarchical density estimates for data clustering,
-visualization, and outlier detection.” ACM Transactions on Knowledge
-Discovery from Data (TKDD) 10, no. 1 (2015): 5.</li>
-<li>Karypis, George, Eui-Hong Han, and Vipin Kumar. “Chameleon:
-Hierarchical clustering using dynamic modeling.” Computer 32, no. 8
-(1999): 68-75.</li>
-<li>Hahsler M, Piekenbrock M, Doran D (2019). “dbscan: Fast
-Density-Based Clustering with R.” Journal of Statistical Software,
-91(1), 1-30. doi: <a href="https://doi.org/10.18637/jss.v091.i01" class="external-link">10.18637/jss.v091.i01</a>
-</li>
-</ol>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-campello2013framework" class="csl-entry">
+Campello, Ricardo J. G. B., Davoud Moulavi, Arthur Zimek, and Jörg
+Sander. 2013. <span>“A Framework for Semi-Supervised and Unsupervised
+Optimal Extraction of Clusters from Hierarchies.”</span> <em>Data Mining
+and Knowledge Discovery</em> 27 (3): 344–71. <a href="https://doi.org/10.1007/s10618-013-0311-4" class="external-link">https://doi.org/10.1007/s10618-013-0311-4</a>.
+</div>
+<div id="ref-campello2013density" class="csl-entry">
+Campello, Ricardo JGB, Davoud Moulavi, and Jörg Sander. 2013.
+<span>“Density-Based Clustering Based on Hierarchical Density
+Estimates.”</span> <em>Pacific-Asia Conference on Knowledge Discovery
+and Data Mining</em>, 160–72. <a href="https://doi.org/10.1007/978-3-642-37456-2_14" class="external-link">https://doi.org/10.1007/978-3-642-37456-2_14</a>.
+</div>
+<div id="ref-campello2015hierarchical" class="csl-entry">
+Campello, Ricardo JGB, Davoud Moulavi, Arthur Zimek, and Joerg Sander.
+2015. <span>“Hierarchical Density Estimates for Data Clustering,
+Visualization, and Outlier Detection.”</span> <em>ACM Transactions on
+Knowledge Discovery from Data (TKDD)</em> 10 (1): 5. <a href="https://doi.org/10.1145/2733381" class="external-link">https://doi.org/10.1145/2733381</a>.
+</div>
+<div id="ref-ester1996density" class="csl-entry">
+<span class="nocase">Ester, Martin, Hans-Peter Kriegel, Jörg Sander,
+Xiaowei Xu, et al.</span> 1996. <span>“A Density-Based Algorithm for
+Discovering Clusters in Large Spatial Databases with Noise.”</span>
+<em>Proceedings of 2nd International Conference on Knowledge Discovery
+and Data Mining (KDD-96)</em>, 226–31. <a href="https://dl.acm.org/doi/10.5555/3001460.3001507" class="external-link">https://dl.acm.org/doi/10.5555/3001460.3001507</a>.
+</div>
+<div id="ref-hahsler2019dbscan" class="csl-entry">
+Hahsler, Michael, Matthew Piekenbrock, and Derek Doran. 2019.
+<span>“<span class="nocase">dbscan</span>: Fast Density-Based Clustering
+with <span>R</span>.”</span> <em>Journal of Statistical Software</em> 91
+(1): 1–30. <a href="https://doi.org/10.18637/jss.v091.i01" class="external-link">https://doi.org/10.18637/jss.v091.i01</a>.
+</div>
+<div id="ref-karypis1999chameleon" class="csl-entry">
+Karypis, George, Eui-Hong Han, and Vipin Kumar. 1999. <span>“Chameleon:
+Hierarchical Clustering Using Dynamic Modeling.”</span>
+<em>Computer</em> 32 (8): 68–75. <a href="https://doi.org/10.1109/2.781637" class="external-link">https://doi.org/10.1109/2.781637</a>.
+</div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

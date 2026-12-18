@@ -1,10 +1,11 @@
 # Getting started with dbscan
 
-The **dbscan** package provides fast implementations of density-based
-clustering algorithms. These algorithms can find clusters with irregular
-shapes and identify observations in sparse regions as noise. This
-vignette introduces the usual workflow with DBSCAN and briefly shows
-when HDBSCAN or OPTICS may be a better choice.
+The **dbscan** package ([Hahsler et al. 2019](#ref-hahsler2019dbscan))
+provides fast implementations of density-based clustering algorithms.
+These algorithms can find clusters with irregular shapes and identify
+observations in sparse regions as noise. This vignette introduces the
+usual workflow with DBSCAN and briefly shows when HDBSCAN or OPTICS may
+be a better choice.
 
 ## Installation
 
@@ -126,6 +127,34 @@ and pass it to
 [`dbscan()`](https://michael.hahsler.net/dbscan/reference/dbscan.md);
 this does not use the fast k-d tree search.
 
+## The DBSCAN algorithm
+
+This implementation of DBSCAN follows the original algorithm as
+described by Ester et al. ([1996](#ref-ester1996density)). DBSCAN
+performs the following steps:
+
+1.  Estimate the density around each data point by counting the number
+    of points in a user-specified `eps` neighborhood and apply a
+    user-specified `minPts` threshold to identify
+    - core points (points with at least `minPts` points in their
+      neighborhood, including the point itself),
+    - border points (non-core points with a core point in their
+      neighborhood), and
+    - noise points (all other points).
+2.  Core points form the backbone of clusters by joining them into a
+    cluster if they are density-reachable from each other (i.e., there
+    is a chain of core points where one falls inside the `eps`
+    neighborhood of the next).
+3.  Border points are assigned to clusters.
+
+The algorithm needs the parameters `eps` (the radius of the epsilon
+neighborhood) and `minPts` (the density threshold).
+
+Border points are arbitrarily assigned to clusters in the original
+algorithm. DBSCAN\* (see Campello et al.
+([2013](#ref-campello2013density))) treats all border points as noise
+points. This is implemented with `borderPoints = FALSE`.
+
 ## Choose `minPts` and `eps`
 
 There is no single best parameter setting for every data set. A useful
@@ -134,7 +163,7 @@ starting point is:
 1.  Choose `minPts` based on the smallest dense group that should count
     as a cluster. For low-dimensional data, the number of dimensions
     plus one is a common lower bound; larger values produce smoother,
-    more conservative results.
+    more conservative results. A popular starting point is 4 or 5.
 2.  Inspect the sorted distance to each point’s `minPts - 1` nearest
     neighbor.
 3.  Choose `eps` near a visible bend where the distances begin to
@@ -226,7 +255,7 @@ hdb
 #> The clustering contains 3 cluster(s) and 0 noise points.
 #> 
 #>  1  2  3 
-#> 25 25 50 
+#> 50 25 25 
 #> 
 #> Available fields: cluster, minPts, coredist, cluster_scores,
 #>                   membership_prob, outlier_scores, hc
@@ -289,5 +318,41 @@ Useful help pages include:
 - [`?dbcv`](https://michael.hahsler.net/dbscan/reference/dbcv.md) for
   density-based cluster validation.
 
-For a citable description of the algorithms and implementation, use
+For a citable description of the algorithms and implementation, see
+Hahsler et al. ([2019](#ref-hahsler2019dbscan)) or use
 `citation("dbscan")`.
+
+The package vignettes can also be read online at
+<https://michael.hahsler.net/dbscan/>:
+
+- [HDBSCAN: Using Hierarchical
+  DBSCAN](https://michael.hahsler.net/dbscan/articles/hdbscan.html)
+- [OPTICS: Ordering Points With
+  OPTICS](https://michael.hahsler.net/dbscan/articles/optics.html)
+- [Outlier Detection with Package
+  dbscan](https://michael.hahsler.net/dbscan/articles/outlier.html)
+- [Nearest-Neighbor Clustering with jpclust and
+  sNNclust](https://michael.hahsler.net/dbscan/articles/nnclustering.html)
+- [Nearest-Neighbor Search and
+  Graphs](https://michael.hahsler.net/dbscan/articles/knn.html)
+- [Using dbscan with
+  tidyverse](https://michael.hahsler.net/dbscan/articles/tidyverse.html)
+- [Using dbscan from
+  Python](https://michael.hahsler.net/dbscan/articles/python.html)
+
+## References
+
+Campello, Ricardo JGB, Davoud Moulavi, and Jörg Sander. 2013.
+“Density-Based Clustering Based on Hierarchical Density Estimates.”
+*Pacific-Asia Conference on Knowledge Discovery and Data Mining*,
+160–72. <https://doi.org/10.1007/978-3-642-37456-2_14>.
+
+Ester, Martin, Hans-Peter Kriegel, Jörg Sander, Xiaowei Xu, et al. 1996.
+“A Density-Based Algorithm for Discovering Clusters in Large Spatial
+Databases with Noise.” *Proceedings of 2nd International Conference on
+Knowledge Discovery and Data Mining (KDD-96)*, 226–31.
+<https://dl.acm.org/doi/10.5555/3001460.3001507>.
+
+Hahsler, Michael, Matthew Piekenbrock, and Derek Doran. 2019. “dbscan:
+Fast Density-Based Clustering with R.” *Journal of Statistical Software*
+91 (1): 1–30. <https://doi.org/10.18637/jss.v091.i01>.

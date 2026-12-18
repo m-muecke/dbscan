@@ -6,7 +6,7 @@ Steinbach and Kumar (2003).
 ## Usage
 
 ``` r
-sNNclust(x, k, eps, minPts, borderPoints = TRUE, ...)
+sNNclust(x, k, eps, minPts = 5, borderPoints = TRUE, ...)
 ```
 
 ## Arguments
@@ -32,7 +32,8 @@ sNNclust(x, k, eps, minPts, borderPoints = TRUE, ...)
 - minPts:
 
   minimum number of points that share at least `eps` nearest neighbors
-  for a point to be considered a core points.
+  for a point to be considered a core points. The default of 5 is a
+  common starting point.
 
 - borderPoints:
 
@@ -98,10 +99,12 @@ Different Sizes, Shapes, and Densities in Noisy, High Dimensional Data,
 ## See also
 
 Other clustering functions:
+[`coredist()`](https://michael.hahsler.net/dbscan/reference/coredist.md),
 [`dbscan()`](https://michael.hahsler.net/dbscan/reference/dbscan.md),
 [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md),
 [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md),
 [`jpclust()`](https://michael.hahsler.net/dbscan/reference/jpclust.md),
+[`leader()`](https://michael.hahsler.net/dbscan/reference/leader.md),
 [`ncluster()`](https://michael.hahsler.net/dbscan/reference/ncluster.md),
 [`optics()`](https://michael.hahsler.net/dbscan/reference/optics.md)
 

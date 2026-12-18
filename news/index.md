@@ -1,23 +1,82 @@
 # Changelog
 
-## dbscan 1.3.0 (2026-11-14)
+## dbscan 1.3.1 (2026-12-17)
+
+### New features
+
+- Added
+  [`leader()`](https://michael.hahsler.net/dbscan/reference/leader.md),
+  a fast implementation of leader clustering.
+- Added the datasets `clusterable_data` and `epsilon_data`.
+- Added
+  [`reachdist()`](https://michael.hahsler.net/dbscan/reference/coredist.md)
+  for pairwise OPTICS reachability distances.
+- Added
+  [`mst_order()`](https://michael.hahsler.net/dbscan/reference/mst_order.md).
+- [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  gained the parameter `min_cluster_size` to decouple the minimum
+  cluster size used for stability calculation.
 
 ### Changes
 
-- **ANN:** Added RAII model for ANN. ANN searches now release point
-  storage, trees, and search buffers automatically when C++ exceptions
-  or user interrupts unwind a call.
+- `minPts` now has the default 5 in all functions.
+- [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
+  was renamed to
+  [`mst_hclust()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
+  ([`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
+  is deprecated).
+- [`hullplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
+  and
+  [`clplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
+  gained the parameter `asp` with the default 1 so distances are easier
+  to judge.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for `hdbscan`
+  objects gained the parameter `yscale` to show the y-axis of the
+  condensed tree as `"eps"` (default) or as `"lambda"` (1/eps). The
+  `scale` parameter now defaults to 1. The value `"suggest"` is
+  deprecated and is treated as 1.
+
+### Bug fixes
+
+- The leaf order
+  [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  now is the order in which Prim’s algorithm adds the objects to the
+  MST. Note: This changes cluster ordering in some algorithms.
+- Fixed integer overflow when indexing long `dist` objects (more than
+  46,340 objects) reported by nicoleannarogowski.
+
+## dbscan 1.3.0 (2026-11-15)
+
+CRAN release: 2026-11-17
+
+### Changes
+
+- **ANN:**
+  - Added RAII model for ANN. ANN searches now release point storage,
+    trees, and search buffers automatically when C++ exceptions or user
+    interrupts unwind a call.
+  - Added `search = "bdtree"` (box-decomposition tree) as a nearest
+    neighbor search option for
+    [`kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.md),
+    [`frNN()`](https://michael.hahsler.net/dbscan/reference/frNN.md),
+    [`sNN()`](https://michael.hahsler.net/dbscan/reference/sNN.md) and
+    the functions using them and added the `shrinkRule` parameter
+    (`"none"`, `"simple"`, `"centroid"`, `"suggest"`) to
+    [`kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.md),
+    [`frNN()`](https://michael.hahsler.net/dbscan/reference/frNN.md) and
+    [`sNN()`](https://michael.hahsler.net/dbscan/reference/sNN.md) to
+    control how the box-decomposition tree is built.
 - **HDBSCAN**
   - New
-    [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+    [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
     (single-linkage hierarchy of the minimum spanning tree of a `dist`
     object as an `hclust` object) and
-    [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+    [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
     (MST of the mutual reachability graph computed directly from a data
     matrix and `minPts`).
   - [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
     with a data matrix now builds the minimum spanning tree with
-    [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+    [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
     avoiding creating a full distance matrix.
   - [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
     gained the argument `cluster_selection_epsilon` (as in
@@ -30,17 +89,34 @@
     [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
     uses it as the default for `minPts`.
 - **OPTICS**
-  - optics(): The default `eps = Inf` uses an unlimited neighborhood and
-    gives the complete reachability structure. It is computed exactly
-    with a memory efficient Prim-style scan.
+  - The default `eps = Inf` uses now an unlimited neighborhood and gives
+    the complete reachability structure. This changes the previous
+    behavior where an imperfect heuristic was used to determine a
+    suitable value for `eps`.
   - optics() now gives a warning if a finite `eps` results in undefined
-    reachability distances in addition to the first one.
-  - optics(): Ties in the reachability distance are now broken in favor
-    of the point with the lower id (row number), following the current
-    ELKI implementation. The `predecessor` component also is now
-    consistent with ELKI 0.8.0.
+    reachability distances.
+  - Ties in the reachability distance are now broken in favor of the
+    point with the lower id (row number), following the current ELKI
+    implementation. The `predecessor` component also is now consistent
+    with ELKI 0.8.0.
   - extractXi(): The implementation was updated to follow the OPTICS Xi
     cluster extraction in ELKI 0.8.0 (Schubert and Gertz, 2018).
+- **kNN search**
+  - [`sNN()`](https://michael.hahsler.net/dbscan/reference/sNN.md) now
+    gives an informative error if `k` is missing and `x` is not a kNN
+    object, and the error for `kt > k` now says “at most k”.
+  - [`sort()`](https://rdrr.io/r/base/sort.html) for `frNN` objects:
+    `decreasing = TRUE` now sorts by decreasing distance for objects
+    that were already sorted.
+  - [`sort()`](https://rdrr.io/r/base/sort.html) for `sNN` objects:
+    `decreasing = FALSE` now sorts by increasing number of shared
+    neighbors for objects that were already sorted (ties are broken by
+    increasing id).
+  - [`kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.md):
+    `sort = FALSE` now returns unsorted results (`$sort` is `FALSE`) and
+    `sort = TRUE` breaks ties in distance by id.
+    `sort(x, decreasing = TRUE)` now sorts by decreasing distance for
+    objects that were already sorted.
 - **Plotting**
   - All plot functions now consistently pass on … to the underlying plot
     function from graphics.
@@ -50,6 +126,12 @@
     [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
     `optics` objects gained the argument `col` and no longer has the
     unused arguments `cluster` and `predecessor`.
+  - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for `kNN`,
+    `frNN` and `sNN` objects now projects data with more than two
+    columns onto the first two principal components (using
+    [`prcomp()`](https://rdrr.io/r/stats/prcomp.html)) instead of
+    showing only the first two columns. Axis labels can be set with
+    `xlab` and `ylab`.
   - [`kNNdistplot()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md)
     gained the arguments `type`, `xlab`, `ylab`, and `kNNdist_param` (a
     list passing additional arguments, e.g., k-d tree parameters, on to
@@ -59,6 +141,12 @@
     [`matplot()`](https://rdrr.io/r/graphics/matplot.html) for several
     values of `k`) instead of to
     [`kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.md).
+  - [`hullplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
+    and
+    [`clplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
+    label the axes with the principal components (and the variance they
+    explain) when the data is projected. Axis labels can be set with
+    `xlab` and `ylab`.
 - **Sanitizer:** Added sanitizer runs (skipped on CRAN).
 
 ### Bugfixes

@@ -27,10 +27,10 @@ Ordering points to identify the clustering structure.
   [`extractXi()`](https://michael.hahsler.net/dbscan/reference/optics.md)
   [`predict(`*`<optics>`*`)`](https://michael.hahsler.net/dbscan/reference/optics.md)
   : Ordering Points to Identify the Clustering Structure (OPTICS)
-- [`print(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
-  [`plot(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
+- [`plot(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
   [`as.reachability()`](https://michael.hahsler.net/dbscan/reference/reachability.md)
-  : Reachability Distances
+  [`print(`*`<reachability>`*`)`](https://michael.hahsler.net/dbscan/reference/reachability.md)
+  : Reachability Plots and Distances in OPTICS Order
 
 ### HDBSCAN
 
@@ -40,15 +40,34 @@ extraction of clusters from hierarchies.
 - [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
   [`print(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
   [`plot(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`coredist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
-  [`mrdist()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
   [`predict(`*`<hdbscan>`*`)`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
   : Hierarchical DBSCAN (HDBSCAN)
 - [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
   : Framework for the Optimal Extraction of Clusters from Hierarchies
-- [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
-  [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+- [`mst_hclust()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
+  [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
+  [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
   : Minimum Spanning Tree Hierarchies
+- [`mst_order()`](https://michael.hahsler.net/dbscan/reference/mst_order.md)
+  : Order in Which Prim's Algorithm Adds Objects to the MST
+
+### Core and Reachability Distances
+
+Core, reachability, and mutual reachability distances used by OPTICS and
+HDBSCAN.
+
+- [`coredist()`](https://michael.hahsler.net/dbscan/reference/coredist.md)
+  [`mrdist()`](https://michael.hahsler.net/dbscan/reference/coredist.md)
+  [`reachdist()`](https://michael.hahsler.net/dbscan/reference/coredist.md)
+  : Core, Reachability, and Mutual Reachability Distances
+
+### Leader Clustering
+
+Fast single-pass clustering with leaders and a fixed radius.
+
+- [`leader()`](https://michael.hahsler.net/dbscan/reference/leader.md)
+  [`predict(`*`<leader>`*`)`](https://michael.hahsler.net/dbscan/reference/leader.md)
+  : Leader Clustering
 
 ### Shared Nearest Neighbor Clustering
 
@@ -134,6 +153,10 @@ Example and benchmark data sets for density-based clustering.
 
 - [`moons`](https://michael.hahsler.net/dbscan/reference/moons.md) :
   Moons Data
+- [`clusterable_data`](https://michael.hahsler.net/dbscan/reference/clusterable_data.md)
+  : Clusterable Data (HDBSCAN Soft Clustering Example)
+- [`epsilon_data`](https://michael.hahsler.net/dbscan/reference/epsilon_data.md)
+  : Example Data for HDBSCAN(e) with Clusters of Various Densities
 - [`DS3`](https://michael.hahsler.net/dbscan/reference/DS3.md) : DS3:
   Spatial data with arbitrary shapes
 - [`DBCV_datasets`](https://michael.hahsler.net/dbscan/reference/DBCV_datasets.md)

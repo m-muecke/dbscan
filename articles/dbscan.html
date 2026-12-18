@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dbscan</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,18 +41,7 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/dbscan.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/hdbscan.html">Using Hierarchical DBSCAN (HDBSCAN)</a></li>
-    <li><a class="dropdown-item" href="../articles/knn.html">Nearest-Neighbor Search and Graphs</a></li>
-    <li><a class="dropdown-item" href="../articles/nnclustering.html">Nearest-Neighbor Clustering with jpclust and sNNclust</a></li>
-    <li><a class="dropdown-item" href="../articles/optics.html">Ordering Points With OPTICS</a></li>
-    <li><a class="dropdown-item" href="../articles/outlier.html">Outlier Detection with Package dbscan</a></li>
-    <li><a class="dropdown-item" href="../articles/python.html">Using dbscan from Python</a></li>
-    <li><a class="dropdown-item" href="../articles/tidyverse.html">Using dbscan with tidyverse</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -83,11 +72,12 @@ Hahsler</h4>
 
     
     
-<p>The <strong>dbscan</strong> package provides fast implementations of
-density-based clustering algorithms. These algorithms can find clusters
-with irregular shapes and identify observations in sparse regions as
-noise. This vignette introduces the usual workflow with DBSCAN and
-briefly shows when HDBSCAN or OPTICS may be a better choice.</p>
+<p>The <strong>dbscan</strong> package <span class="citation">(<a href="#ref-hahsler2019dbscan">Hahsler et al. 2019</a>)</span> provides
+fast implementations of density-based clustering algorithms. These
+algorithms can find clusters with irregular shapes and identify
+observations in sparse regions as noise. This vignette introduces the
+usual workflow with DBSCAN and briefly shows when HDBSCAN or OPTICS may
+be a better choice.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -184,6 +174,39 @@ numeric features. For a non-Euclidean distance, calculate a
 this does not use the fast k-d tree search.</p>
 </div>
 <div class="section level2">
+<h2 id="the-dbscan-algorithm">The DBSCAN algorithm<a class="anchor" aria-label="anchor" href="#the-dbscan-algorithm"></a>
+</h2>
+<p>This implementation of DBSCAN follows the original algorithm as
+described by <span class="citation"><span class="nocase">Ester et
+al.</span> (<a href="#ref-ester1996density">1996</a>)</span>. DBSCAN
+performs the following steps:</p>
+<ol style="list-style-type: decimal">
+<li>Estimate the density around each data point by counting the number
+of points in a user-specified <code>eps</code> neighborhood and apply a
+user-specified <code>minPts</code> threshold to identify
+<ul>
+<li>core points (points with at least <code>minPts</code> points in
+their neighborhood, including the point itself),</li>
+<li>border points (non-core points with a core point in their
+neighborhood), and</li>
+<li>noise points (all other points).</li>
+</ul>
+</li>
+<li>Core points form the backbone of clusters by joining them into a
+cluster if they are density-reachable from each other (i.e., there is a
+chain of core points where one falls inside the <code>eps</code>
+neighborhood of the next).</li>
+<li>Border points are assigned to clusters.</li>
+</ol>
+<p>The algorithm needs the parameters <code>eps</code> (the radius of
+the epsilon neighborhood) and <code>minPts</code> (the density
+threshold).</p>
+<p>Border points are arbitrarily assigned to clusters in the original
+algorithm. DBSCAN* (see <span class="citation">Campello et al. (<a href="#ref-campello2013density">2013</a>)</span>) treats all border
+points as noise points. This is implemented with
+<code>borderPoints = FALSE</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="choose-minpts-and-eps">Choose <code>minPts</code> and <code>eps</code><a class="anchor" aria-label="anchor" href="#choose-minpts-and-eps"></a>
 </h2>
 <p>There is no single best parameter setting for every data set. A
@@ -192,7 +215,8 @@ useful starting point is:</p>
 <li>Choose <code>minPts</code> based on the smallest dense group that
 should count as a cluster. For low-dimensional data, the number of
 dimensions plus one is a common lower bound; larger values produce
-smoother, more conservative results.</li>
+smoother, more conservative results. A popular starting point is 4 or
+5.</li>
 <li>Inspect the sorted distance to each point’s <code>minPts - 1</code>
 nearest neighbor.</li>
 <li>Choose <code>eps</code> near a visible bend where the distances
@@ -290,7 +314,7 @@ extracts stable clusters from a density hierarchy:</p>
 <span><span class="co">#&gt; The clustering contains 3 cluster(s) and 0 noise points.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  1  2  3 </span></span>
-<span><span class="co">#&gt; 25 25 50 </span></span>
+<span><span class="co">#&gt; 50 25 25 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Available fields: cluster, minPts, coredist, cluster_scores,</span></span>
 <span><span class="co">#&gt;                   membership_prob, outlier_scores, hc</span></span>
@@ -343,8 +367,51 @@ and</li>
 <li>
 <code><a href="../reference/dbcv.html">?dbcv</a></code> for density-based cluster validation.</li>
 </ul>
-<p>For a citable description of the algorithms and implementation, use
+<p>For a citable description of the algorithms and implementation, see
+<span class="citation">Hahsler et al. (<a href="#ref-hahsler2019dbscan">2019</a>)</span> or use
 <code>citation("dbscan")</code>.</p>
+<p>The package vignettes can also be read online at <a href="https://michael.hahsler.net/dbscan/" class="uri">https://michael.hahsler.net/dbscan/</a>:</p>
+<ul>
+<li><a href="https://michael.hahsler.net/dbscan/articles/hdbscan.html">HDBSCAN:
+Using Hierarchical DBSCAN</a></li>
+<li><a href="https://michael.hahsler.net/dbscan/articles/optics.html">OPTICS:
+Ordering Points With OPTICS</a></li>
+<li><a href="https://michael.hahsler.net/dbscan/articles/outlier.html">Outlier
+Detection with Package dbscan</a></li>
+<li><a href="https://michael.hahsler.net/dbscan/articles/nnclustering.html">Nearest-Neighbor
+Clustering with jpclust and sNNclust</a></li>
+<li><a href="https://michael.hahsler.net/dbscan/articles/knn.html">Nearest-Neighbor
+Search and Graphs</a></li>
+<li><a href="https://michael.hahsler.net/dbscan/articles/tidyverse.html">Using
+dbscan with tidyverse</a></li>
+<li><a href="https://michael.hahsler.net/dbscan/articles/python.html">Using
+dbscan from Python</a></li>
+</ul>
+</div>
+<div class="section level2 unnumbered">
+<h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-campello2013density" class="csl-entry">
+Campello, Ricardo JGB, Davoud Moulavi, and Jörg Sander. 2013.
+<span>“Density-Based Clustering Based on Hierarchical Density
+Estimates.”</span> <em>Pacific-Asia Conference on Knowledge Discovery
+and Data Mining</em>, 160–72. <a href="https://doi.org/10.1007/978-3-642-37456-2_14" class="external-link">https://doi.org/10.1007/978-3-642-37456-2_14</a>.
+</div>
+<div id="ref-ester1996density" class="csl-entry">
+<span class="nocase">Ester, Martin, Hans-Peter Kriegel, Jörg Sander,
+Xiaowei Xu, et al.</span> 1996. <span>“A Density-Based Algorithm for
+Discovering Clusters in Large Spatial Databases with Noise.”</span>
+<em>Proceedings of 2nd International Conference on Knowledge Discovery
+and Data Mining (KDD-96)</em>, 226–31. <a href="https://dl.acm.org/doi/10.5555/3001460.3001507" class="external-link">https://dl.acm.org/doi/10.5555/3001460.3001507</a>.
+</div>
+<div id="ref-hahsler2019dbscan" class="csl-entry">
+Hahsler, Michael, Matthew Piekenbrock, and Derek Doran. 2019.
+<span>“<span class="nocase">dbscan</span>: Fast Density-Based Clustering
+with <span>R</span>.”</span> <em>Journal of Statistical Software</em> 91
+(1): 1–30. <a href="https://doi.org/10.18637/jss.v091.i01" class="external-link">https://doi.org/10.18637/jss.v091.i01</a>.
+</div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

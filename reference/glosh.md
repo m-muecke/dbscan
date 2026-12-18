@@ -18,7 +18,10 @@ glosh(x, k = 4, ...)
 
 - k:
 
-  size of the neighborhood.
+  size of the neighborhood. It corresponds to `minPts` in
+  [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  (the point itself is included), so `glosh(x, k)` gives the same scores
+  as `hdbscan(x, minPts = k)$outlier_scores`.
 
 - ...:
 
@@ -63,9 +66,11 @@ Other Outlier Detection Functions:
 [`pointdensity()`](https://michael.hahsler.net/dbscan/reference/pointdensity.md)
 
 Other HDBSCAN functions:
+[`coredist()`](https://michael.hahsler.net/dbscan/reference/coredist.md),
 [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md),
 [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md),
-[`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+[`mst_hclust()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md),
+[`mst_order()`](https://michael.hahsler.net/dbscan/reference/mst_order.md)
 
 ## Author
 

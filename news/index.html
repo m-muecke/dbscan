@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dbscan</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,16 +23,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/dbscan.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hdbscan.html">Using Hierarchical DBSCAN (HDBSCAN)</a></li>
-    <li><a class="dropdown-item" href="../articles/knn.html">Nearest-Neighbor Search and Graphs</a></li>
-    <li><a class="dropdown-item" href="../articles/nnclustering.html">Nearest-Neighbor Clustering with jpclust and sNNclust</a></li>
-    <li><a class="dropdown-item" href="../articles/optics.html">Ordering Points With OPTICS</a></li>
-    <li><a class="dropdown-item" href="../articles/outlier.html">Outlier Detection with Package dbscan</a></li>
-    <li><a class="dropdown-item" href="../articles/python.html">Using dbscan from Python</a></li>
-    <li><a class="dropdown-item" href="../articles/tidyverse.html">Using dbscan with tidyverse</a></li>
-  </ul></li>
+<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -49,16 +40,47 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0" id="dbscan-130-2026-11-14">dbscan 1.3.0 (2026-11-14)<a class="anchor" aria-label="anchor" href="#dbscan-130-2026-11-14"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.3.1" id="dbscan-131-2026-12-17">dbscan 1.3.1 (2026-12-17)<a class="anchor" aria-label="anchor" href="#dbscan-131-2026-12-17"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-3-1">New features<a class="anchor" aria-label="anchor" href="#new-features-1-3-1"></a></h3>
+<ul><li>Added <code><a href="../reference/leader.html">leader()</a></code>, a fast implementation of leader clustering.</li>
+<li>Added the datasets <code>clusterable_data</code> and <code>epsilon_data</code>.</li>
+<li>Added <code><a href="../reference/coredist.html">reachdist()</a></code> for pairwise OPTICS reachability distances.</li>
+<li>Added <code><a href="../reference/mst_order.html">mst_order()</a></code>.</li>
+<li>
+<code><a href="../reference/hdbscan.html">hdbscan()</a></code> gained the parameter <code>min_cluster_size</code> to decouple the minimum cluster size used for stability calculation.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-1-3-1">Changes<a class="anchor" aria-label="anchor" href="#changes-1-3-1"></a></h3>
+<ul><li>
+<code>minPts</code> now has the default 5 in all functions.</li>
+<li>
+<code><a href="../reference/mst_hclust.html">mst_dist()</a></code> was renamed to <code><a href="../reference/mst_hclust.html">mst_hclust()</a></code> (<code><a href="../reference/mst_hclust.html">mst_dist()</a></code> is deprecated).</li>
+<li>
+<code><a href="../reference/hullplot.html">hullplot()</a></code> and <code><a href="../reference/hullplot.html">clplot()</a></code> gained the parameter <code>asp</code> with the default 1 so distances are easier to judge.</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> for <code>hdbscan</code> objects gained the parameter <code>yscale</code> to show the y-axis of the condensed tree as <code>"eps"</code> (default) or as <code>"lambda"</code> (1/eps). The <code>scale</code> parameter now defaults to 1. The value <code>"suggest"</code> is deprecated and is treated as 1.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-3-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-1"></a></h3>
+<ul><li>The leaf order <code><a href="../reference/hdbscan.html">hdbscan()</a></code> now is the order in which Prim’s algorithm adds the objects to the MST. Note: This changes cluster ordering in some algorithms.</li>
+<li>Fixed integer overflow when indexing long <code>dist</code> objects (more than 46,340 objects) reported by nicoleannarogowski.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.3.0" id="dbscan-130-2026-11-15">dbscan 1.3.0 (2026-11-15)<a class="anchor" aria-label="anchor" href="#dbscan-130-2026-11-15"></a></h2><p class="text-muted">CRAN release: 2026-11-17</p>
 <div class="section level3">
 <h3 id="changes-1-3-0">Changes<a class="anchor" aria-label="anchor" href="#changes-1-3-0"></a></h3>
 <ul><li>
-<strong>ANN:</strong> Added RAII model for ANN. ANN searches now release point storage, trees, and search buffers automatically when C++ exceptions or user interrupts unwind a call.</li>
+<strong>ANN:</strong>
+<ul><li>Added RAII model for ANN. ANN searches now release point storage, trees, and search buffers automatically when C++ exceptions or user interrupts unwind a call.</li>
+<li>Added <code>search = "bdtree"</code> (box-decomposition tree) as a nearest neighbor search option for <code><a href="../reference/kNN.html">kNN()</a></code>, <code><a href="../reference/frNN.html">frNN()</a></code>, <code><a href="../reference/sNN.html">sNN()</a></code> and the functions using them and added the <code>shrinkRule</code> parameter (<code>"none"</code>, <code>"simple"</code>, <code>"centroid"</code>, <code>"suggest"</code>) to <code><a href="../reference/kNN.html">kNN()</a></code>, <code><a href="../reference/frNN.html">frNN()</a></code> and <code><a href="../reference/sNN.html">sNN()</a></code> to control how the box-decomposition tree is built.</li>
+</ul></li>
 <li>
 <strong>HDBSCAN</strong>
-<ul><li>New <code><a href="../reference/mst_dist.html">mst_dist()</a></code> (single-linkage hierarchy of the minimum spanning tree of a <code>dist</code> object as an <code>hclust</code> object) and <code><a href="../reference/mst_dist.html">mst_mrdist()</a></code> (MST of the mutual reachability graph computed directly from a data matrix and <code>minPts</code>).</li>
+<ul><li>New <code><a href="../reference/mst_hclust.html">mst_dist()</a></code> (single-linkage hierarchy of the minimum spanning tree of a <code>dist</code> object as an <code>hclust</code> object) and <code><a href="../reference/mst_hclust.html">mst_mrdist()</a></code> (MST of the mutual reachability graph computed directly from a data matrix and <code>minPts</code>).</li>
 <li>
-<code><a href="../reference/hdbscan.html">hdbscan()</a></code> with a data matrix now builds the minimum spanning tree with <code><a href="../reference/mst_dist.html">mst_mrdist()</a></code> avoiding creating a full distance matrix.</li>
+<code><a href="../reference/hdbscan.html">hdbscan()</a></code> with a data matrix now builds the minimum spanning tree with <code><a href="../reference/mst_hclust.html">mst_mrdist()</a></code> avoiding creating a full distance matrix.</li>
 <li>
 <code><a href="../reference/extractFOSC.html">extractFOSC()</a></code> gained the argument <code>cluster_selection_epsilon</code> (as in <code><a href="../reference/hdbscan.html">hdbscan()</a></code>) and now also accepts the result of <code><a href="../reference/hdbscan.html">hdbscan()</a></code> as <code>x</code>.</li>
 <li>
@@ -66,10 +88,21 @@
 </ul></li>
 <li>
 <strong>OPTICS</strong>
-<ul><li>optics(): The default <code>eps = Inf</code> uses an unlimited neighborhood and gives the complete reachability structure. It is computed exactly with a memory efficient Prim-style scan.</li>
-<li>optics() now gives a warning if a finite <code>eps</code> results in undefined reachability distances in addition to the first one.</li>
-<li>optics(): Ties in the reachability distance are now broken in favor of the point with the lower id (row number), following the current ELKI implementation. The <code>predecessor</code> component also is now consistent with ELKI 0.8.0.</li>
+<ul><li>The default <code>eps = Inf</code> uses now an unlimited neighborhood and gives the complete reachability structure. This changes the previous behavior where an imperfect heuristic was used to determine a suitable value for <code>eps</code>.</li>
+<li>optics() now gives a warning if a finite <code>eps</code> results in undefined reachability distances.</li>
+<li>Ties in the reachability distance are now broken in favor of the point with the lower id (row number), following the current ELKI implementation. The <code>predecessor</code> component also is now consistent with ELKI 0.8.0.</li>
 <li>extractXi(): The implementation was updated to follow the OPTICS Xi cluster extraction in ELKI 0.8.0 (Schubert and Gertz, 2018).</li>
+</ul></li>
+<li>
+<strong>kNN search</strong>
+<ul><li>
+<code><a href="../reference/sNN.html">sNN()</a></code> now gives an informative error if <code>k</code> is missing and <code>x</code> is not a kNN object, and the error for <code>kt &gt; k</code> now says “at most k”.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort()</a></code> for <code>frNN</code> objects: <code>decreasing = TRUE</code> now sorts by decreasing distance for objects that were already sorted.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort()</a></code> for <code>sNN</code> objects: <code>decreasing = FALSE</code> now sorts by increasing number of shared neighbors for objects that were already sorted (ties are broken by increasing id).</li>
+<li>
+<code><a href="../reference/kNN.html">kNN()</a></code>: <code>sort = FALSE</code> now returns unsorted results (<code>$sort</code> is <code>FALSE</code>) and <code>sort = TRUE</code> breaks ties in distance by id. <code>sort(x, decreasing = TRUE)</code> now sorts by decreasing distance for objects that were already sorted.</li>
 </ul></li>
 <li>
 <strong>Plotting</strong>
@@ -77,7 +110,11 @@
 <li>
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> for <code>reachability</code> objects gained the arguments <code>hide_first</code> (do not draw the undefined first reachability distance) and <code>type</code>. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> for <code>optics</code> objects gained the argument <code>col</code> and no longer has the unused arguments <code>cluster</code> and <code>predecessor</code>.</li>
 <li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> for <code>kNN</code>, <code>frNN</code> and <code>sNN</code> objects now projects data with more than two columns onto the first two principal components (using <code><a href="https://rdrr.io/r/stats/prcomp.html" class="external-link">prcomp()</a></code>) instead of showing only the first two columns. Axis labels can be set with <code>xlab</code> and <code>ylab</code>.</li>
+<li>
 <code><a href="../reference/kNNdist.html">kNNdistplot()</a></code> gained the arguments <code>type</code>, <code>xlab</code>, <code>ylab</code>, and <code>kNNdist_param</code> (a list passing additional arguments, e.g., k-d tree parameters, on to <code><a href="../reference/kNNdist.html">kNNdist()</a></code>). <code>...</code> now passes graphical parameters on to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot.default()</a></code> (or <code><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot()</a></code> for several values of <code>k</code>) instead of to <code><a href="../reference/kNN.html">kNN()</a></code>.</li>
+<li>
+<code><a href="../reference/hullplot.html">hullplot()</a></code> and <code><a href="../reference/hullplot.html">clplot()</a></code> label the axes with the principal components (and the variance they explain) when the data is projected. Axis labels can be set with <code>xlab</code> and <code>ylab</code>.</li>
 </ul></li>
 <li>
 <strong>Sanitizer:</strong> Added sanitizer runs (skipped on CRAN).</li>

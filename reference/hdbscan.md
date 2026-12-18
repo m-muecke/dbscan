@@ -8,7 +8,8 @@ related algorithms.
 ``` r
 hdbscan(
   x,
-  minPts,
+  minPts = 5,
+  min_cluster_size = minPts,
   cluster_selection_epsilon = 0,
   gen_hdbscan_tree = FALSE,
   gen_simplified_tree = FALSE,
@@ -21,18 +22,16 @@ print(x, ...)
 # S3 method for class 'hdbscan'
 plot(
   x,
-  scale = "suggest",
-  gradient = c("yellow", "red"),
+  scale = 1,
+  gradient = grDevices::hcl.colors(100, palette = "viridis"),
   show_flat = FALSE,
   main = "HDBSCAN*",
-  ylab = "eps value",
+  ylab = NULL,
   leaflab = "none",
+  yscale = "eps",
+  colorbar = TRUE,
   ...
 )
-
-coredist(x, minPts, ...)
-
-mrdist(x, minPts, coredist = NULL)
 
 # S3 method for class 'hdbscan'
 predict(object, newdata, data, ...)
@@ -48,17 +47,22 @@ predict(object, newdata, data, ...)
 
 - minPts:
 
-  integer; Main parameter to control density estimate smoothing and the
-  minimum clusters size. See details. For `mrdist()` (and
-  [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md))
-  it can be omitted if `coredist` is specified.
+  integer; Main parameter to control density estimate smoothing. The
+  default of 5 is a common starting point.
+
+- min_cluster_size:
+
+  integer; The minimum clusters size used for stability calculation.
+  HDBSCAN\* uses `min_cluster_size=minPts`, but it can be decoupled for
+  better results. See Details Section.
 
 - cluster_selection_epsilon:
 
   double; a distance threshold below which no clusters should be
   selected (see Malzer & Baum 2020). The threshold is specified in
-  mutual reachability distance (see `mrdist()`). The default of 0.0
-  means this feature is not used.
+  mutual reachability distance (see
+  [`mrdist()`](https://michael.hahsler.net/dbscan/reference/coredist.md)).
+  The default of 0.0 means this feature is not used.
 
 - gen_hdbscan_tree:
 
@@ -80,14 +84,23 @@ predict(object, newdata, data, ...)
 
 - scale:
 
-  integer; used to scale condensed tree based on the graphics device.
-  Lower scale results in wider colored trees lines. The default
-  `'suggest'` sets scale to the number of clusters.
+  numeric; factor used to scale the width of the bars in the condensed
+  tree, which show the number of points in each cluster. The bar widths
+  are multiplied by `scale` (and divided by the number of clusters), so
+  larger values draw wider bars. The default is 1.
 
 - gradient:
 
-  character vector; the colors to build the condensed tree coloring
-  with.
+  the color palette for the cluster bars in the condensed tree. The
+  default is the viridis palette. It can be a character vector with at
+  least two colors, the name of a palette available in
+  [`grDevices::hcl.colors()`](https://rdrr.io/r/grDevices/palettes.html)
+  (e.g., `"plasma"`), or a function that takes the number of colors and
+  returns a vector of colors (e.g., a palette created with
+  [`grDevices::colorRampPalette()`](https://rdrr.io/r/grDevices/colorRamp.html)).
+  The colors are interpolated to a continuous ramp. The first color
+  represents 0 points and the last color represents all points in the
+  data set.
 
 - show_flat:
 
@@ -99,16 +112,23 @@ predict(object, newdata, data, ...)
 
 - ylab:
 
-  the label for the y axis.
+  the label for the y axis. The default is the value of `yscale`.
 
 - leaflab:
 
   a string specifying how leaves are labeled (see
   [`stats::plot.dendrogram()`](https://rdrr.io/r/stats/dendrogram.html)).
 
-- coredist:
+- yscale:
 
-  numeric vector with precomputed core distances (optional).
+  character; what the y axis of the condensed tree shows: `"eps"` (the
+  default) shows the distance at which clusters split or lose points and
+  `"lambda"` shows its inverse, \\\lambda = 1/\epsilon\\.
+
+- colorbar:
+
+  logical; show a color bar (legend) that maps the colors of the
+  `gradient` to the number of points in a cluster?
 
 - object:
 
@@ -152,7 +172,8 @@ components:
 
 - coredist :
 
-  The core distance of each data point (see `coredist()`).
+  The core distance of each data point (see
+  [`coredist()`](https://michael.hahsler.net/dbscan/reference/coredist.md)).
 
 - hc :
 
@@ -174,12 +195,6 @@ components:
   [dendrogram](https://michael.hahsler.net/dbscan/reference/dendrogram.md)
   of the simplified hierarchy. Only present if
   `gen_simplified_tree = TRUE`.
-
-`coredist()` returns a vector with the core distance for each data
-point.
-
-`mrdist()` returns a [dist](https://rdrr.io/r/stats/dist.html) object
-containing pairwise mutual reachability distances.
 
 ## Details
 
@@ -214,32 +229,23 @@ The individual steps are described in the following.
 
 ### Core and mutual reachability distances
 
-These can be calculated using the following two exposed functions:
-
-- `coredist()`: The core distance is defined for each point as the
-  distance to the (`minPts - 1`)-th nearest neighbor. It produces a
-  density estimate where larger values for `minPts` lead to larger and
-  smoother estimates. The core distance is For matrix data, a fast k-d
-  tree based on Euclidean distance is used. Additional parameters to
-  `coredist()` are passed on to
-  [`kNNdist()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md).
-  A core distance vector is returned.
-
-- `mrdist()`: The mutual reachability distance is defined between two
-  points as `mrd(a, b) = max(coredist(a), coredist(b), dist(a, b))`. It
-  has the effect of increasing distances in low density areas,
-  separating clusters better.
-
-To use non-Euclidean distances, the call `hdbscan()`, `coredist()`, or
-`mrdist()` with a precomputed distance matrix.
+HDBSCAN\* replaces the distance between two points with their mutual
+reachability distance, which increases distances in low density areas
+and separates clusters better. The core distance and mutual reachability
+distance can be calculated with
+[`coredist()`](https://michael.hahsler.net/dbscan/reference/coredist.md)
+and
+[`mrdist()`](https://michael.hahsler.net/dbscan/reference/coredist.md).
+To use non-Euclidean distances, call `hdbscan()` with a precomputed
+distance matrix.
 
 ### Minimum spanning tree construction
 
-[`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+[`mst_hclust()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
 constructs a MST from a data from the mutual reachability distance
 matrix. Since distance matrices are of size \\O(n^2)\\ and thus can
 become very large,
-[`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+[`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md)
 is also provides which directly constructs the MST from matrix data
 without creating the full distance matrix. This reduces memory
 complexity \\O(d n)\\ and speeds up the calculation, but only works with
@@ -250,14 +256,19 @@ Euclidean distances.
 The MST is pruned using stability and clusters are extracted in the
 unsupervised version implemented in
 [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md).
-Because one `minPts` value sets both the density smoothing and the
-minimum cluster size in HDBSCAN, using a different minimum cluster size
-requires an explicit call to
+Stability is the excess-of-mass measure defined for HDBSCAN\*. In the
+cluster tree, a child cluster replaces its parent only if the children's
+combined stability is larger than the parent's, so long-lived, high-mass
+clusters are favored.
+
+The original HDBSCAN algorithm uses one `minPts` value sets both the
+density smoothing and the minimum cluster size. The user can specify a
+different cluster size via `min_cluster_size` or call
 [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
 with the new `minPts`, e.g., `extractFOSC(res, minPts = 20)`. This keeps
-the density estimates using the original `minPts`and the hierarchy of
+the density estimates using the original `minPts` and the hierarchy of
 `res`, but recomputed stability and cluster extraction using the new
-`minPts` value.
+`minPts` value for the minimum cluster size.
 
 ### HDBSCAN\* and DBSCAN\*
 
@@ -279,6 +290,29 @@ to DBSCAN\*. `cluster_selection_epsilon` is especially useful for cases
 where HDBSCAN\* produces too many small clusters that need to be merged,
 while still being able to extract clusters of variable densities at
 higher levels.
+
+### Condensed tree plot
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+condensed tree: the simplified cluster hierarchy as a dendrogram where
+each cluster is drawn as a shaded bar.
+
+- **Width** shows the number of points that are still in the cluster at
+  that height. A bar is widest where the cluster is born and gets
+  narrower as points leave the cluster as noise or split off into child
+  clusters. The widths can be rescaled with `scale`.
+
+- **Color** shows the same number as the width: the number of points in
+  the cluster at that height. The colors are picked continuously from
+  the `gradient` (first color for 0 points, last color for all points in
+  the data set), so the color of a bar changes along the bar as points
+  leave the cluster. A color bar at the right side of the plot
+  (`colorbar = TRUE`) maps the colors to the number of points.
+
+- The **y-axis** shows the distance `eps` (mutual reachability distance)
+  at which clusters split or lose points, or with `yscale = "lambda"`,
+  its inverse \\\lambda = 1/\epsilon\\. Larger \\\lambda\\ values mean
+  higher density.
 
 ### Cluster membership prediction for new points
 
@@ -320,14 +354,18 @@ on Multisensor Fusion and Integration for Intelligent Systems (MFI), pp.
 ## See also
 
 Other HDBSCAN functions:
+[`coredist()`](https://michael.hahsler.net/dbscan/reference/coredist.md),
 [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md),
 [`glosh()`](https://michael.hahsler.net/dbscan/reference/glosh.md),
-[`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+[`mst_hclust()`](https://michael.hahsler.net/dbscan/reference/mst_hclust.md),
+[`mst_order()`](https://michael.hahsler.net/dbscan/reference/mst_order.md)
 
 Other clustering functions:
+[`coredist()`](https://michael.hahsler.net/dbscan/reference/coredist.md),
 [`dbscan()`](https://michael.hahsler.net/dbscan/reference/dbscan.md),
 [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md),
 [`jpclust()`](https://michael.hahsler.net/dbscan/reference/jpclust.md),
+[`leader()`](https://michael.hahsler.net/dbscan/reference/leader.md),
 [`ncluster()`](https://michael.hahsler.net/dbscan/reference/ncluster.md),
 [`optics()`](https://michael.hahsler.net/dbscan/reference/optics.md),
 [`sNNclust()`](https://michael.hahsler.net/dbscan/reference/sNNclust.md)
@@ -351,7 +389,7 @@ res
 #> The clustering contains 3 cluster(s) and 0 noise points.
 #> 
 #>  1  2  3 
-#> 25 25 50 
+#> 50 25 25 
 #> 
 #> Available fields: cluster, minPts, coredist, cluster_scores,
 #>                   membership_prob, outlier_scores, hc
@@ -369,58 +407,33 @@ clplot(moons, res)
 
 
 ## Example for HDBSCAN(e) using cluster_selection_epsilon
-# data with clusters of various densities.
-X <- data.frame(
- x = c(
-  0.08, 0.46, 0.46, 2.95, 3.50, 1.49, 6.89, 6.87, 0.21, 0.15,
-  0.15, 0.39, 0.80, 0.80, 0.37, 3.63, 0.35, 0.30, 0.64, 0.59, 1.20, 1.22,
-  1.42, 0.95, 2.70, 6.36, 6.36, 6.36, 6.60, 0.04, 0.71, 0.57, 0.24, 0.24,
-  0.04, 0.04, 1.35, 0.82, 1.04, 0.62, 0.26, 5.98, 1.67, 1.67, 0.48, 0.15,
-  6.67, 6.67, 1.20, 0.21, 3.99, 0.12, 0.19, 0.15, 6.96, 0.26, 0.08, 0.30,
-  1.04, 1.04, 1.04, 0.62, 0.04, 0.04, 0.04, 0.82, 0.82, 1.29, 1.35, 0.46,
-  0.46, 0.04, 0.04, 5.98, 5.98, 6.87, 0.37, 6.47, 6.47, 6.47, 6.67, 0.30,
-  1.49, 3.21, 3.21, 0.75, 0.75, 0.46, 0.46, 0.46, 0.46, 3.63, 0.39, 3.65,
-  4.09, 4.01, 3.36, 1.43, 3.28, 5.94, 6.35, 6.87, 5.60, 5.99, 0.12, 0.00,
-  0.32, 0.39, 0.00, 1.63, 1.36, 5.67, 5.60, 5.79, 1.10, 2.99, 0.39, 0.18
-  ),
- y = c(
-  7.41, 8.01, 8.01, 5.44, 7.11, 7.13, 1.83, 1.83, 8.22, 8.08,
-  8.08, 7.20, 7.83, 7.83, 8.29, 5.99, 8.32, 8.22, 7.38, 7.69, 8.22, 7.31,
-  8.25, 8.39, 6.34, 0.16, 0.16, 0.16, 1.66, 7.55, 7.90, 8.18, 8.32, 8.32,
-  7.97, 7.97, 8.15, 8.43, 7.83, 8.32, 8.29, 1.03, 7.27, 7.27, 8.08, 7.27,
-  0.79, 0.79, 8.22, 7.73, 6.62, 7.62, 8.39, 8.36, 1.73, 8.29, 8.04, 8.22,
-  7.83, 7.83, 7.83, 8.32, 8.11, 7.69, 7.55, 7.20, 7.20, 8.01, 8.15, 7.55,
-  7.55, 7.97, 7.97, 1.03, 1.03, 1.24, 7.20, 0.47, 0.47, 0.47, 0.79, 8.22,
-  7.13, 6.48, 6.48, 7.10, 7.10, 8.01, 8.01, 8.01, 8.01, 5.99, 8.04, 5.22,
-  5.82, 5.14, 4.81, 7.62, 5.73, 0.55, 1.31, 0.05, 0.95, 1.59, 7.99, 7.48,
-  8.38, 7.12, 2.01, 1.40, 0.00, 9.69, 9.47, 9.25, 2.63, 6.89, 0.56, 3.11
- )
-)
+# data with clusters of various densities (Malzer and Baum, 2020).
+data(epsilon_data)
 
 ## HDBSCAN splits one cluster
-hdb <- hdbscan(X, minPts = 3)
+hdb <- hdbscan(epsilon_data, minPts = 3)
 plot(hdb, show_flat = TRUE)
 
-hullplot(X, hdb, main = "HDBSCAN")
+hullplot(epsilon_data, hdb, main = "HDBSCAN")
 #> Warning: Not enough colors. Some colors will be reused.
 
 
 ## DBSCAN* marks the least dense cluster as outliers
-db <- dbscan(X, eps = 1, minPts = 3, borderPoints = FALSE)
-hullplot(X, db, main = "DBSCAN*")
+db <- dbscan(epsilon_data, eps = 1, minPts = 3, borderPoints = FALSE)
+hullplot(epsilon_data, db, main = "DBSCAN*")
 
 
 ## HDBSCAN(e) mixes HDBSCAN AND DBSCAN* to find all clusters
-hdbe <- hdbscan(X, minPts = 3, cluster_selection_epsilon = 1)
+hdbe <- hdbscan(epsilon_data, minPts = 3, cluster_selection_epsilon = 1)
 plot(hdbe, show_flat = TRUE)
 
-hullplot(X, hdbe, main = "HDBSCAN(e)")
+hullplot(epsilon_data, hdbe, main = "HDBSCAN(e)")
 
 
 ## Manually perform the steps of HDBSCAN
-d <- mrdist(X, minPts = 3)
-mst_hc <- mst_dist(d)
+d <- mrdist(epsilon_data, minPts = 3)
+mst_hc <- mst_hclust(d)
 cl <- extractFOSC(mst_hc)
-hullplot(X, cl$cluster, main = "HDBSCAN")
+hullplot(epsilon_data, cl$cluster, main = "HDBSCAN")
 #> Warning: Not enough colors. Some colors will be reused.
 ```
